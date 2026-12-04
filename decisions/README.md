@@ -10,7 +10,7 @@ Trade-offs between designs of fehler: what each decision chose, the alternatives
 
 - [A base class to extend](errors/base-class-to-extend.md): `class X extends defineError(...)`, a value and a type of one name with a body for members, rather than a class assigned to a constant, which needs a type alias.
 - [A literal `name` as the discriminant](errors/literal-name.md): the native `name`, rather than a `_tag` of its own.
-- [The message built by a function](errors/message-function.md): a function of the data, rather than a template with `$param` placeholders.
+- [The message built by a function](errors/message-function.md): a function of the data of a declared type, rather than a template with `$param` placeholders or the data type as a type argument.
 - [Data under `error.data`](errors/data-property.md): the constructor argument stored in one property, rather than its properties copied onto the error, and named `data`, rather than `details`, `context`, or `params`.
 - [A message function of one parameter](errors/message-function-of-one-parameter.md): several values as one object, rather than a parameter for each, and a type error for other arities and for a parameter without a type, at the cost of generic formatters.
 - [Constructor arguments chosen by the definition](errors/constructor-arguments.md): the options alone for a class without data and after the data for a class with data, rather than one shape for every class or the options mixed into the data.
