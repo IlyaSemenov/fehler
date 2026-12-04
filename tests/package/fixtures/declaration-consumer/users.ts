@@ -60,6 +60,10 @@ class ForwardingError extends OrderRejectedError {
 const forwarded: OrderRejectedError = new ForwardingError("Rejected.", undefined)
 void forwarded
 
+const dataArgs: ConstructorParameters<typeof UserNotFoundError> = [1, undefined]
+const optionalDataArgs: ConstructorParameters<typeof RetryErrorBase> = [undefined, undefined]
+void [dataArgs, optionalDataArgs]
+
 // @ts-expect-error The data is a number.
 new UserNotFoundError("1")
 

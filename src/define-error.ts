@@ -42,10 +42,11 @@ export interface DataErrorClass<Name extends string, Data> {
   new (...args: DataErrorArgs<Data>): DataError<Name, Data>
 }
 
+// The options accept `undefined`, as optional parameters do, so that a tuple of the arguments may hold it under `exactOptionalPropertyTypes`.
 /** Constructor arguments of a {@link DataErrorClass}: the data, optional when it accepts `undefined`, and the options. */
 export type DataErrorArgs<Data> = undefined extends Data
-  ? [data?: Data, options?: DefinedErrorOptions]
-  : [data: Data, options?: DefinedErrorOptions]
+  ? [data?: Data, options?: DefinedErrorOptions | undefined]
+  : [data: Data, options?: DefinedErrorOptions | undefined]
 
 /**
  * Type that a message function of exactly one parameter of a known type, possibly optional, satisfies, and that rejects other functions with a type error.
