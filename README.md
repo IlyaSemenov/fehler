@@ -147,6 +147,19 @@ export class CancelledError extends defineError("CancelledError", "") {}
 new CancelledError()
 ```
 
+### Send an error as JSON
+
+Select the properties to send:
+
+```ts
+const error = new UserNotFoundError(42)
+
+JSON.stringify({ name: error.name, message: error.message, userId: error.data })
+```
+
+As with native errors, `JSON.stringify(error)` omits `name`, `message`, `stack`, and `cause`, but includes enumerable own properties, such as `data` and fields like `status`.
+To serialize every error of a class in one way, define a `toJSON` method in the class body.
+
 ## Return expected errors
 
 Return an expected error instead of throwing it, and declare it in the return type.

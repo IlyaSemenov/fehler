@@ -31,11 +31,20 @@ describe("an error with a static message", () => {
     expect(new NotFoundError().stack).toStartWith("NotFoundError: Not found.\n")
   })
 
-  test("keeps the members of the subclass", () => {
+  describe("with a field of the subclass", () => {
     class HttpNotFoundError extends defineError("HttpNotFoundError", "Not found.") {
       readonly status = 404
     }
-    expect(new HttpNotFoundError().status).toBe(404)
+
+    test("keeps the field", () => {
+      expect(new HttpNotFoundError().status).toBe(404)
+    })
+
+    test("serializes to JSON with the field alone, without the name, the message, and the cause", () => {
+      const error = new HttpNotFoundError({ cause: new Error("Disk failure.") })
+      expect("toJSON" in error).toBe(false)
+      expect(JSON.stringify(error)).toBe('{"status":404}')
+    })
   })
 })
 
@@ -90,6 +99,14 @@ describe("an error with a message function", () => {
     expect(error.message).toBe("Too large.")
     expect(error.cause).toBe(cause)
     expect(error.data).toEqual({ size: 3072, limit: 2048 })
+  })
+
+  test("serializes to JSON with the data alone", () => {
+    const error = new FileTooLargeError(
+      { size: 3072, limit: 2048 },
+      { cause: new Error("Timeout.") },
+    )
+    expect(JSON.stringify(error)).toBe('{"data":{"size":3072,"limit":2048}}')
   })
 
   test("keeps a string as data", () => {

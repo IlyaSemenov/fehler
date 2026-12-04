@@ -17,6 +17,7 @@ Trade-offs between designs of fehler: what each decision chose, the alternatives
 - [A required message for a class without a default one](errors/required-message.md): the message is required at construction, and `""` declares an empty default, rather than defaulting to an empty string or the error name, using a marker in `defineError`, or adding a constructor to the subclass.
 - [The name on the instance](errors/name-on-the-instance.md): an own property that is not enumerable, rather than a property of the prototype, so that Bun starts the stack with it.
 - [No fingerprint](errors/no-fingerprint.md): the name already groups errors, rather than a `fingerprint` of the name or of the name and a message template.
+- [No `toJSON`](errors/no-to-json.md): errors serialize to JSON as native errors do, so that each application chooses which properties to send.
 
 ## Matching errors
 
