@@ -1,5 +1,19 @@
 # fehler
 
+## 2.0.0
+
+### Major Changes
+
+- 8ed3bc0: A class defined by `defineError(name)` without a message requires `message` in the constructor options; define a class with an empty default message by `defineError(name, "")`.
+
+### Minor Changes
+
+- b156223: Add `findCauseBy`, which finds an error in the `cause` chain by a predicate, such as an abort by its name `"AbortError"`.
+
+### Patch Changes
+
+- 2908a10: Fix `isError` and `findCause` not recognizing a `DOMException`, such as the reason of an aborted `AbortSignal`, in Bun.
+
 ## 1.1.0
 
 ### Minor Changes
