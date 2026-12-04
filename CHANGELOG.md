@@ -1,5 +1,11 @@
 # fehler
 
+## 2.1.0
+
+### Minor Changes
+
+- 04a3509: A class defined without a message function also takes the message as the first constructor argument, as `new Error(message, { cause })` does.
+
 ## 2.0.0
 
 ### Major Changes
