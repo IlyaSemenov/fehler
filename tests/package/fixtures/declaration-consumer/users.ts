@@ -44,6 +44,22 @@ const rejected: OrderRejectedError = new OrderRejectedError("Rejected.", { cause
 const rejectedByOptions: OrderRejectedError = new OrderRejectedError({ message: "Rejected." })
 void [status, id, base, blocked, rejected, rejectedByOptions]
 
+const errorClasses: (abstract new (...args: never[]) => Error)[] = [
+  UserBlockedError,
+  OrderRejectedError,
+  UserNotFoundError,
+  RetryErrorBase,
+]
+void errorClasses
+
+class ForwardingError extends OrderRejectedError {
+  constructor(...args: ConstructorParameters<typeof OrderRejectedError>) {
+    super(...args)
+  }
+}
+const forwarded: OrderRejectedError = new ForwardingError("Rejected.", undefined)
+void forwarded
+
 // @ts-expect-error The data is a number.
 new UserNotFoundError("1")
 

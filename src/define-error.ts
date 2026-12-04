@@ -13,18 +13,26 @@ export type DataError<Name extends string, Data> = NamedError<Name> & {
   readonly data: Data
 }
 
+// Each form is an overload, so that a class is assignable to `abstract new (...args: never[]) => Error`, and the last signature takes either, so that `ConstructorParameters` gives both; its options accept `undefined`, as the overloads do under `exactOptionalPropertyTypes`.
+
 /** Class of named errors without data, returned by {@link defineError} for a static message. */
 export interface NamedErrorClass<Name extends string> {
+  new (options?: DefinedErrorOptions): NamedError<Name>
+  new (message: string | undefined, options?: ErrorOptions): NamedError<Name>
   new (
-    ...args: [options?: DefinedErrorOptions] | [message: string | undefined, options?: ErrorOptions]
+    ...args:
+      | [options?: DefinedErrorOptions]
+      | [message: string | undefined, options?: ErrorOptions | undefined]
   ): NamedError<Name>
 }
 
 /** Class of named errors without data whose constructor requires a message, returned by {@link defineError} without a default message or with one that may be `undefined`. */
 export interface RequiredMessageErrorClass<Name extends string> {
+  new (message: string, options?: ErrorOptions): NamedError<Name>
+  new (options: DefinedErrorOptions & { message: string }): NamedError<Name>
   new (
     ...args:
-      | [message: string, options?: ErrorOptions]
+      | [message: string, options?: ErrorOptions | undefined]
       | [options: DefinedErrorOptions & { message: string }]
   ): NamedError<Name>
 }

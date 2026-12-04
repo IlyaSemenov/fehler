@@ -17,7 +17,8 @@ describe("defineError", () => {
     new NotFoundError(undefined, { cause: new Error() })
     new NotFoundError({ message: "Gone.", cause: new Error() })
     expectTypeOf<ConstructorParameters<typeof NotFoundError>>().toEqualTypeOf<
-      [options?: DefinedErrorOptions] | [message: string | undefined, options?: ErrorOptions]
+      | [options?: DefinedErrorOptions]
+      | [message: string | undefined, options?: ErrorOptions | undefined]
     >()
     // @ts-expect-error The message is passed either first or in the options alone.
     new NotFoundError("Gone.", { message: "Gone." })
@@ -34,7 +35,7 @@ describe("defineError", () => {
     new OrderRejectedError({ message: "The store is closed on Sundays.", cause: new Error() })
     expectTypeOf(new OrderRejectedError("Rejected.")).toExtend<NamedError<"OrderRejectedError">>()
     expectTypeOf<ConstructorParameters<typeof OrderRejectedError>>().toEqualTypeOf<
-      | [message: string, options?: ErrorOptions]
+      | [message: string, options?: ErrorOptions | undefined]
       | [options: DefinedErrorOptions & { message: string }]
     >()
     // @ts-expect-error The message is required.
@@ -89,6 +90,46 @@ describe("defineError", () => {
     ) {}
     new RetryError()
     expectTypeOf(new RetryError(2).data).toEqualTypeOf<number | undefined>()
+  })
+
+  test("gives a class that fits the types of any error class and infers its error", () => {
+    const defaultMessage = undefined as string | undefined
+    class NotFoundError extends defineError("NotFoundError", "Not found.") {}
+    class CancelledError extends defineError("CancelledError", "") {}
+    class OrderRejectedError extends defineError("OrderRejectedError") {}
+    class MaybeRejectedError extends defineError("MaybeRejectedError", defaultMessage) {}
+    class UserNotFoundError extends defineError(
+      "UserNotFoundError",
+      (id: string) => `User ${id} not found.`,
+    ) {}
+    class ImportError extends defineError("ImportError", (file?: string) => `Import of ${file}.`) {}
+    type ErrorClasses = [
+      typeof NotFoundError,
+      typeof CancelledError,
+      typeof OrderRejectedError,
+      typeof MaybeRejectedError,
+      typeof UserNotFoundError,
+      typeof ImportError,
+    ]
+    expectTypeOf<ErrorClasses>().toExtend<(abstract new (...args: never[]) => Error)[]>()
+    expectTypeOf<ErrorClasses>().toExtend<(abstract new (...args: never) => Error)[]>()
+    expectTypeOf<ErrorClasses>().toExtend<(abstract new (...args: any[]) => Error)[]>()
+    type ErrorInstanceOf<Class> = Class extends abstract new (...args: never[]) => infer E
+      ? E
+      : never
+    expectTypeOf<ErrorInstanceOf<typeof NotFoundError>>().toEqualTypeOf<NotFoundError>()
+    expectTypeOf<ErrorInstanceOf<typeof OrderRejectedError>>().toEqualTypeOf<OrderRejectedError>()
+    expectTypeOf<ErrorInstanceOf<typeof UserNotFoundError>>().toEqualTypeOf<UserNotFoundError>()
+  })
+
+  test("constructs an error through a union of classes with arguments that every class takes", () => {
+    class NotFoundError extends defineError("NotFoundError", "Not found.") {}
+    class OrderRejectedError extends defineError("OrderRejectedError") {}
+    const flag = Math.random() > 0.5
+    const ErrorClass = flag ? NotFoundError : OrderRejectedError
+    expectTypeOf(new ErrorClass("Rejected.")).toEqualTypeOf<NotFoundError | OrderRejectedError>()
+    const NativeErrorClass = flag ? OrderRejectedError : TypeError
+    expectTypeOf(new NativeErrorClass("Rejected.")).toExtend<Error>()
   })
 
   test("rejects a message function of other than one parameter", () => {
