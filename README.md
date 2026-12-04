@@ -60,9 +60,16 @@ import { defineError } from "fehler"
 export class UserBlockedError extends defineError("UserBlockedError", "User is blocked.") {}
 ```
 
-Use the class both as a constructor and as a type: its errors are native `Error` instances whose `name` is the literal type `"UserBlockedError"`.
-Repeat the class name in the string: minification may change class names, and the string keeps the error name stable.
-Give each class a name of its own, since `matchError` tells errors apart by their names.
+Use the class both as a constructor and as a type.
+Its errors are native `Error` instances.
+Their `name` has the literal type `"UserBlockedError"`.
+
+Repeat the class name in the string.
+Minification may change class names, but the string keeps the error name stable.
+The [lint plugin](#linting) reports a string that differs from the class name.
+
+Give each class a name of its own.
+TypeScript tells errors of the same shape apart only by their names.
 
 ### Include data about the failure
 
@@ -249,6 +256,38 @@ if (notFound) {
   console.log(notFound.data)
 }
 ```
+
+## Linting
+
+To catch an error name that differs from its class name, enable the `consistent-error-name` rule of the lint plugin `fehler/eslint`.
+
+In ESLint, add the plugin to `eslint.config.js` together with a TypeScript parser, such as typescript-eslint:
+
+```js
+import fehler from "fehler/eslint"
+import tseslint from "typescript-eslint"
+
+export default [
+  {
+    files: ["**/*.ts"],
+    languageOptions: { parser: tseslint.parser },
+    plugins: { fehler },
+    rules: { "fehler/consistent-error-name": "error" },
+  },
+]
+```
+
+In Oxlint, load it as a JS plugin in `.oxlintrc.json`:
+
+```json
+{
+  "jsPlugins": ["fehler/eslint"],
+  "rules": { "fehler/consistent-error-name": "error" }
+}
+```
+
+Your editor offers to replace the string with the class name.
+`--fix` does not apply it: the replacement changes the runtime `error.name`, and code that matches the old name stops working.
 
 ## Acknowledgments
 

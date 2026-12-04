@@ -1,7 +1,7 @@
 // Checks the packed package as a consumer project installs it; the `test:package` script builds it first.
 
 import { afterAll, beforeAll, describe, expect, test } from "bun:test"
-import { cp, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
@@ -76,7 +76,7 @@ describe.each([
   // The minimum version that consumers need, as the install section of README.md states.
   ["minimum", ["node", Bun.resolveSync("typescript-5/lib/tsc.js", import.meta.dir)]],
 ])("TypeScript %s", (_, tsc) => {
-  test("reports type errors, emits declarations of error classes and of functions that return errors, and type-checks their consumer", async () => {
+  test("reports type errors, emits declarations of modules that export error classes, functions that return errors, and the lint plugin, and type-checks their consumer", async () => {
     // Declarations of another version must not pass for the ones of this version.
     await rm(join(consumer, "declarations"), { recursive: true, force: true })
     run([...tsc, "-p", "tsconfig.json"], consumer)
@@ -95,5 +95,70 @@ describe.each(["node", "bun"])("%s", runtime => {
       status: 403,
       retry: "Attempt 1 failed.",
     })
+  })
+})
+
+describe("lint plugin", () => {
+  const message = 'Error name "BlockedError" differs from class name "UserBlockedError".'
+
+  /**
+   * Runs a linter in the lint fixtures of the consumer and returns its standard output.
+   *
+   * The linter comes from the dependencies of fehler, since the consumer installs neither linter.
+   */
+  function lint(linter: "eslint" | "oxlint", args: string[]): string {
+    return run([join(root, "node_modules/.bin", linter), ...args], join(consumer, "lint"))
+  }
+
+  /**
+   * Runs Oxlint with the configuration of the fixtures.
+   *
+   * The configuration has a name that Oxlint does not discover, so that linting this repository does not load the plugin.
+   */
+  function runOxlint(args: string[]): string {
+    return lint("oxlint", ["-c", "oxlintrc.json", ...args])
+  }
+
+  test("reports a mismatched error name in ESLint", () => {
+    const output = lint("eslint", ["--format", "json", "errors.ts"])
+    const [result] = JSON.parse(output) as [{ messages: unknown[] }]
+    expect(result.messages).toEqual([
+      expect.objectContaining({
+        ruleId: "fehler/consistent-error-name",
+        message,
+        line: 8,
+        column: 58,
+        suggestions: [expect.objectContaining({ desc: 'Rename the error to "UserBlockedError".' })],
+      }),
+    ])
+  })
+
+  test("reports a mismatched error name in Oxlint, also beside a local type named defineError", () => {
+    const output = runOxlint(["--format", "json", "errors.ts", "types.ts"])
+    const { diagnostics } = JSON.parse(output) as {
+      diagnostics: { filename: string; code: string; message: string; labels: { span: object }[] }[]
+    }
+    // Oxlint lints files in parallel, so the order of their diagnostics varies.
+    expect(diagnostics.toSorted((a, b) => a.filename.localeCompare(b.filename))).toEqual(
+      ["errors.ts", "types.ts"].map(filename =>
+        expect.objectContaining({
+          filename,
+          code: "fehler(consistent-error-name)",
+          message,
+          labels: [
+            expect.objectContaining({ span: expect.objectContaining({ line: 8, column: 58 }) }),
+          ],
+        }),
+      ),
+    )
+  })
+
+  test("replaces the error name with the class name by the suggestion in Oxlint", async () => {
+    const fixtures = join(consumer, "lint")
+    await cp(join(fixtures, "errors.ts"), join(fixtures, "suggested.ts"))
+    runOxlint(["--fix-suggestions", "suggested.ts"])
+    expect(await readFile(join(fixtures, "suggested.ts"), "utf8")).toContain(
+      'class UserBlockedError extends fehler.defineError("UserBlockedError") {}',
+    )
   })
 })

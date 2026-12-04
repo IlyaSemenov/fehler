@@ -1,0 +1,4 @@
+{
+  "jsPlugins": ["fehler/eslint"],
+  "rules": { "fehler/consistent-error-name": "warn" }
+}

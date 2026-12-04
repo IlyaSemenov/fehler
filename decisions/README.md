@@ -28,6 +28,11 @@ Trade-offs between designs of fehler: what each decision chose, the alternatives
 - [`trySync` with a required `onThrow`](exceptions/try-sync.md): the caller chooses which exception becomes which expected error, rather than a default wrapper, a filter by class, or no function at all; and no `tryAsync`, since `.catch` does the same for a promise.
 - [`isError` by `Error.isError`](exceptions/is-error.md): with `instanceof Error` where the runtime lacks it, rather than `instanceof Error` alone.
 
+## Linting
+
+- [The lint plugin as a subpath of the package](linting/plugin-entry-point.md): `fehler/eslint` rather than a package of its own; its declarations use types of their own, so that consumers type-check them without installing ESLint.
+- [A suggestion rather than an autofix](linting/suggestion-rather-than-autofix.md): `consistent-error-name` replaces the error name with the class name on request, rather than on `--fix` or by renaming the class.
+
 ## Testing
 
 - [Package tests on the sources](testing/package-tests-on-sources.md): `paths` resolves the package name to `src/`, and a package test of its own checks the packed package as a consumer installs it, rather than every test on the built package.

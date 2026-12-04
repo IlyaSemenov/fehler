@@ -30,6 +30,7 @@ Do not catalog files or restate information evident from their names and locatio
 - Keep integration and package-boundary tests in `tests/`, importing the package by name: they see only the public API.
 - Name runtime tests `*.test.ts` and compile-only type tests `*.type-test.ts`.
 - Keep `src/index.ts` limited to explicit public exports.
+- Keep the lint plugin, the `fehler/eslint` entry point, in `src/eslint/`: do not import it from the main entry, and import linters in it only as types that its public types do not reference.
 - Export from `src/index.ts` every type that the inferred types of public values reference, so that the declarations of a consumer module can name them; the package test emits such declarations.
 - Treat `package.json` exports and supported runtimes as public contracts.
 
