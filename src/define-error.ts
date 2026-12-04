@@ -18,6 +18,11 @@ export interface NamedErrorClass<Name extends string> {
   new (options?: DefinedErrorOptions): NamedError<Name>
 }
 
+/** Class of named errors without data whose constructor requires a message, returned by {@link defineError} without a default message or with one that may be `undefined`. */
+export interface RequiredMessageErrorClass<Name extends string> {
+  new (options: DefinedErrorOptions & { message: string }): NamedError<Name>
+}
+
 /** Class of named errors with data, returned by {@link defineError} for a message function. */
 export interface DataErrorClass<Name extends string, Data> {
   new (...args: DataErrorArgs<Data>): DataError<Name, Data>
@@ -55,12 +60,24 @@ export type ValidMessageFunction<Message extends (data: never) => string> = [
  * ```
  *
  * The constructor takes optional {@link DefinedErrorOptions}.
- * Without a message, the error has an empty message unless the options give one.
+ */
+export function defineError<Name extends string>(name: Name, message: string): NamedErrorClass<Name>
+
+/**
+ * Defines a base class of errors with the given `name` whose constructor requires a message, since the default message is omitted or may be `undefined`.
+ *
+ * Pass the message in the {@link DefinedErrorOptions}:
+ *
+ * ```ts
+ * class OrderRejectedError extends defineError("OrderRejectedError") {}
+ *
+ * new OrderRejectedError({ message: "The store is closed on Sundays." })
+ * ```
  */
 export function defineError<Name extends string>(
   name: Name,
   message?: string,
-): NamedErrorClass<Name>
+): RequiredMessageErrorClass<Name>
 
 /**
  * Defines a base class of errors with the given `name` and a message built from the error data.
@@ -84,7 +101,7 @@ export function defineError<Name extends string, Message extends (data: never) =
 export function defineError(
   name: string,
   message?: string | ((data: unknown) => string),
-): NamedErrorClass<string> | DataErrorClass<string, unknown> {
+): NamedErrorClass<string> | RequiredMessageErrorClass<string> | DataErrorClass<string, unknown> {
   const DefinedError = class extends Error {
     declare readonly data: unknown
 

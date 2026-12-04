@@ -1,6 +1,6 @@
 # Constructor arguments chosen by the definition
 
-The definition decides the constructor arguments: a class with a message string or without a message takes the options alone, and a class with a message function takes the data first, then the options.
+The definition decides the constructor arguments: a class with a message string takes the options alone, a class without a message takes the options with the [required message](required-message.md), and a class with a message function takes the data first, then the options.
 
 ```ts
 // A class with a message string

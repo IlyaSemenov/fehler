@@ -39,12 +39,31 @@ describe("an error with a static message", () => {
   })
 })
 
-describe("an error without a message", () => {
-  class GenericError extends defineError("GenericError") {}
+describe("an error without a default message", () => {
+  class OrderRejectedError extends defineError("OrderRejectedError") {}
+
+  test("takes the message and a cause", () => {
+    const cause = new Error("Store closed.")
+    const error = new OrderRejectedError({ message: "The store is closed on Sundays.", cause })
+    expect(error.name).toBe("OrderRejectedError")
+    expect(error.message).toBe("The store is closed on Sundays.")
+    expect(error.cause).toBe(cause)
+    expect("data" in error).toBe(false)
+  })
+})
+
+describe("an error with an empty default message", () => {
+  class CancelledError extends defineError("CancelledError", "") {}
 
   test("has an empty message unless the options give one", () => {
-    expect(new GenericError().message).toBe("")
-    expect(new GenericError({ message: "Failed." }).message).toBe("Failed.")
+    expect(new CancelledError().message).toBe("")
+    expect(new CancelledError({ message: "Cancelled by the user." }).message).toBe(
+      "Cancelled by the user.",
+    )
+  })
+
+  test("starts its stack with the name alone", () => {
+    expect(new CancelledError().stack).toStartWith("CancelledError\n")
   })
 })
 

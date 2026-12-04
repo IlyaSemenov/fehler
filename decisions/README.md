@@ -14,7 +14,7 @@ Trade-offs between designs of fehler: what each decision chose, the alternatives
 - [Data under `error.data`](errors/data-property.md): the constructor argument stored in one property, rather than its properties copied onto the error, and named `data`, rather than `details`, `context`, or `params`.
 - [A message function of one parameter](errors/message-function-of-one-parameter.md): several values as one object, rather than a parameter for each, and a type error for other arities and for a parameter without a type, at the cost of generic formatters.
 - [Constructor arguments chosen by the definition](errors/constructor-arguments.md): the options alone for a class without data and after the data for a class with data, rather than one shape for every class or the options mixed into the data.
-- [An empty message without a default](errors/empty-message.md): rather than the name as the message.
+- [A required message for a class without a default one](errors/required-message.md): the message is required at construction, and `""` declares an empty default, rather than defaulting to an empty string or the error name, using a marker in `defineError`, or adding a constructor to the subclass.
 - [The name on the instance](errors/name-on-the-instance.md): an own property that is not enumerable, rather than a property of the prototype, so that Bun starts the stack with it.
 - [No fingerprint](errors/no-fingerprint.md): the name already groups errors, rather than a `fingerprint` of the name or of the name and a message template.
 

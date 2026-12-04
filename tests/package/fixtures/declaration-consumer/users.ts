@@ -4,6 +4,7 @@ import { type DataErrorClass, matchError } from "fehler"
 
 import {
   ForbiddenError,
+  OrderRejectedError,
   RetryErrorBase,
   UserBlockedError,
   UserNotFoundError,
@@ -32,10 +33,14 @@ void response
 const status: 403 = new ForbiddenError().status
 const id: number = new UserNotFoundError(1).data
 const base: DataErrorClass<"RetryError", number | undefined> = RetryErrorBase
-void [status, id, base]
+const rejected: OrderRejectedError = new OrderRejectedError({ message: "Rejected." })
+void [status, id, base, rejected]
 
 // @ts-expect-error The data is a number.
 new UserNotFoundError("1")
+
+// @ts-expect-error The message is required.
+new OrderRejectedError({})
 
 // @ts-expect-error UserBlockedError has no handler.
 matchError(errors, { UserNotFoundError: () => 404 })

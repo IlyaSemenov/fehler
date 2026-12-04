@@ -6,6 +6,7 @@ export {
   type DefinedErrorOptions,
   type NamedError,
   type NamedErrorClass,
+  type RequiredMessageErrorClass,
   type ValidMessageFunction,
 } from "./define-error"
 export {

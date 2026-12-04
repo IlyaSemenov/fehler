@@ -32,7 +32,7 @@ test("throws an error that no handler matches", () => {
 })
 
 test("does not take inherited members for handlers", () => {
-  class ToStringError extends defineError("toString") {}
+  class ToStringError extends defineError("toString", "") {}
   const error = new ToStringError() as unknown as NotFoundError
   expect(catchThrown(() => matchError(error, { NotFoundError: () => 404 }))).toBe(error)
 })

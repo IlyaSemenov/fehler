@@ -19,6 +19,35 @@ describe("defineError", () => {
     void new NotFoundError().data
   })
 
+  test("requires a message in the options for an error without a default message", () => {
+    class OrderRejectedError extends defineError("OrderRejectedError") {}
+    new OrderRejectedError({ message: "The store is closed on Sundays." })
+    new OrderRejectedError({ message: "The store is closed on Sundays.", cause: new Error() })
+    expectTypeOf(new OrderRejectedError({ message: "Rejected." })).toExtend<
+      NamedError<"OrderRejectedError">
+    >()
+    // @ts-expect-error The message is required.
+    new OrderRejectedError()
+    // @ts-expect-error The message is required.
+    new OrderRejectedError({ cause: new Error() })
+    // @ts-expect-error An error without a message has no data.
+    void new OrderRejectedError({ message: "Rejected." }).data
+  })
+
+  test("allows the constructor options to be omitted for an empty default message", () => {
+    class CancelledError extends defineError("CancelledError", "") {}
+    new CancelledError()
+    new CancelledError({ cause: new Error() })
+  })
+
+  test("requires a message in the options for a default message that may be undefined", () => {
+    const defaultMessage = undefined as string | undefined
+    class OrderRejectedError extends defineError("OrderRejectedError", defaultMessage) {}
+    new OrderRejectedError({ message: "Rejected." })
+    // @ts-expect-error The message is required.
+    new OrderRejectedError()
+  })
+
   test("takes the data of the message function and then options", () => {
     class UserNotFoundError extends defineError(
       "UserNotFoundError",
@@ -64,8 +93,8 @@ describe("defineError", () => {
   })
 
   test("distinguishes errors of the same shape by name", () => {
-    class AError extends defineError("AError") {}
-    class BError extends defineError("BError") {}
+    class AError extends defineError("AError", "") {}
+    class BError extends defineError("BError", "") {}
     const error = new AError() as AError | BError
     if (error instanceof BError) {
       expectTypeOf(error).toEqualTypeOf<BError>()

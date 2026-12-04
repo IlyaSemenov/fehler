@@ -7,6 +7,8 @@ export class UserNotFoundError extends defineError(
   (id: number) => `User ${id} not found.`,
 ) {}
 
+export class OrderRejectedError extends defineError("OrderRejectedError") {}
+
 export class ForbiddenError extends defineError("ForbiddenError", "Access denied.") {
   readonly status = 403
 }

@@ -28,7 +28,7 @@ describe("matchError", () => {
   })
 
   test("passes an error whose name is a union of literals to the handler of each name", () => {
-    class RequestError extends defineError(eitherName) {
+    class RequestError extends defineError(eitherName, "Bad request.") {
       readonly status = 400
     }
     const result = matchError(new RequestError(), {
@@ -61,13 +61,13 @@ describe("matchError", () => {
   })
 
   test("rejects errors whose name is a template of infinitely many names", () => {
-    class HttpError extends defineError(httpStatusName) {}
+    class HttpError extends defineError(httpStatusName, "Request failed.") {}
     // @ts-expect-error HttpError has no literal name.
     matchError(new HttpError(), {})
   })
 
   test("rejects errors whose name joins a literal and a template of infinitely many names", () => {
-    class HttpError extends defineError(literalOrTemplateName) {}
+    class HttpError extends defineError(literalOrTemplateName, "Request failed.") {}
     // @ts-expect-error HttpError has no literal name.
     matchError(new HttpError(), { UnknownError: () => 500 })
   })

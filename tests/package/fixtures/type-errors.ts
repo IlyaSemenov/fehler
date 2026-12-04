@@ -14,8 +14,9 @@ defineError("RangeError", (min: number, max: number) => `${min}..${max}`)
 // @ts-expect-error The parameter of the message function needs a type.
 defineError("ParseError", input => `${input}`)
 
+const httpError = new HttpError({ message: "Request failed." })
 // @ts-expect-error HttpError has no literal name.
-matchError(new HttpError(), {})
+matchError(httpError, {})
 
 trySync(
   () => 1,

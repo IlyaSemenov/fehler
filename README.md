@@ -131,7 +131,7 @@ new UserBlockedError({ message: "User is blocked until tomorrow." })
 new EmailTakenError(email, { cause: uniqueViolation })
 ```
 
-When every error of a class needs a message of its own, omit the message in `defineError`:
+When every error of a class needs a message of its own, omit the message in `defineError` and pass it in the constructor options:
 
 ```ts
 export class OrderRejectedError extends defineError("OrderRejectedError") {}
@@ -139,7 +139,13 @@ export class OrderRejectedError extends defineError("OrderRejectedError") {}
 new OrderRejectedError({ message: "The store is closed on Sundays." })
 ```
 
-Without a message in either place, the error message is empty.
+When the name says everything about an error, give the class an empty message, and its errors need no options:
+
+```ts
+export class CancelledError extends defineError("CancelledError", "") {}
+
+new CancelledError()
+```
 
 ## Return expected errors
 
