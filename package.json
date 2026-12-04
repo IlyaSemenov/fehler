@@ -1,0 +1,62 @@
+{
+  "name": "fehler",
+  "version": "0.0.0",
+  "description": "Typed errors for TypeScript: expected failures as values, unexpected failures as exceptions.",
+  "keywords": [
+    "business-errors",
+    "custom-errors",
+    "discriminated-union",
+    "error-handling",
+    "errors-as-values",
+    "typed-errors",
+    "typescript"
+  ],
+  "homepage": "https://github.com/IlyaSemenov/fehler#readme",
+  "bugs": "https://github.com/IlyaSemenov/fehler/issues",
+  "license": "MIT",
+  "author": "Ilya Semenov",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IlyaSemenov/fehler.git"
+  },
+  "files": [
+    "README.md",
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "types": "./dist/index.d.mts",
+  "exports": {
+    ".": "./dist/index.mjs",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "lint": "oxlint --fix && oxfmt",
+    "lint:check": "oxlint && oxfmt --check",
+    "prepare": "lefthook install",
+    "prepublishOnly": "bun run build",
+    "release": "changesets-release",
+    "test": "bun test",
+    "test:package": "bun run build && bun test ./tests/package/consumer.package-test.ts",
+    "types": "bun check && bun check -p tests"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/core": "^0.18.5",
+    "@changesets/cli": "^3.1.0",
+    "@ilyasemenov/oxc-config": "^0.1.3",
+    "@tsconfig/bun": "^1.0.12",
+    "@types/bun": "^1.4.5",
+    "changesets-release": "^2.4.1",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
+    "publint": "^0.3.25",
+    "tsdown": "^0.23.8",
+    "typescript": "^7.0.2",
+    "typescript-5": "npm:typescript@5.0.4"
+  },
+  "packageManager": "bun@1.4.5"
+}

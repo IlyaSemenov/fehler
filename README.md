@@ -1,0 +1,258 @@
+# fehler
+
+_German for “error” or “mistake”._
+
+**Typed errors for TypeScript: expected failures as values, unexpected failures as exceptions.**
+
+Native `Error` classes, typed error data, and exhaustive matching.
+No `Result` wrappers, no dependencies.
+
+```ts
+import { defineError } from "fehler"
+
+class UserNotFoundError extends defineError(
+  "UserNotFoundError",
+  (id: number) => `User ${id} not found.`,
+) {}
+
+async function getUser(id: number): Promise<User | UserNotFoundError> {
+  const user = await db.users.find(id)
+  return user ?? new UserNotFoundError(id)
+}
+
+const user = await getUser(42)
+if (user instanceof UserNotFoundError) {
+  console.error(user.message)
+} else {
+  console.log(user.email)
+}
+```
+
+Not every failure should be an exception:
+
+- An expected error is a failure that the caller handles as part of its logic, such as a missing user, a taken email, or a declined payment.
+  Return it as a value: its type is part of the function contract, and TypeScript lets the caller use the result only after it rules out the errors.
+- An unexpected error is one that the caller cannot recover from, such as an unreachable database or a bug.
+  Throw it as usual, and let it propagate to the code that reports it and fails the request.
+
+The same error can be expected by one caller and unexpected by another, which then throws it.
+
+A library can return such errors from its public API without making its users adopt fehler: they narrow the result with `instanceof`, as for any error.
+
+## Install
+
+```sh
+npm install fehler
+```
+
+fehler is ESM-only and runs on any runtime with ES2022, such as Node.js, Bun, or a browser.
+It needs TypeScript 5.0 or newer with `strictNullChecks`.
+
+## Define errors
+
+Define a class for each expected error: extend the class that `defineError` returns, with the error name and its message.
+
+```ts
+import { defineError } from "fehler"
+
+export class UserBlockedError extends defineError("UserBlockedError", "User is blocked.") {}
+```
+
+Use the class both as a constructor and as a type: its errors are native `Error` instances whose `name` is the literal type `"UserBlockedError"`.
+Repeat the class name in the string: minification may change class names, and the string keeps the error name stable.
+Give each class a name of its own, since `matchError` tells errors apart by their names.
+
+### Include data about the failure
+
+An error often needs data about the failure, such as the id of the user that was not found.
+Instead of the message, pass a function that builds it from the data.
+Create the error with the data, and read it from `error.data`:
+
+```ts
+export class UserNotFoundError extends defineError(
+  "UserNotFoundError",
+  (id: number) => `User ${id} not found.`,
+) {}
+
+const error = new UserNotFoundError(42)
+error.message // "User 42 not found."
+error.data // 42
+```
+
+The constructor takes the [options](#override-the-message-or-attach-a-cause) after the data:
+
+```ts
+new UserNotFoundError(42, { cause })
+```
+
+Pass several values as one object.
+Include the data that the code handling the error needs, even if the message does not show it:
+
+```ts
+export class PaymentDeclinedError extends defineError(
+  "PaymentDeclinedError",
+  (data: { orderId: string; retryable: boolean }) => `Payment for order ${data.orderId} declined.`,
+) {}
+
+const result = await payOrder(order)
+if (result instanceof PaymentDeclinedError && result.data.retryable) {
+  await schedulePayment(order)
+}
+```
+
+### Add an HTTP status or other properties
+
+Declare the properties that all errors of a class share in the class body:
+
+```ts
+export class ForbiddenError extends defineError("ForbiddenError", "Access denied.") {
+  readonly status = 403
+}
+```
+
+### Override the message or attach a cause
+
+Pass the options to the constructor.
+`message` replaces the message of the class, and `cause` keeps the exception that led to the error as the native `error.cause`:
+
+```ts
+new UserBlockedError({ message: "User is blocked until tomorrow." })
+
+// A class defined with a message function takes the data first.
+new EmailTakenError(email, { cause: uniqueViolation })
+```
+
+When every error of a class needs a message of its own, omit the message in `defineError`:
+
+```ts
+export class OrderRejectedError extends defineError("OrderRejectedError") {}
+
+new OrderRejectedError({ message: "The store is closed on Sundays." })
+```
+
+Without a message in either place, the error message is empty.
+
+## Return expected errors
+
+Return an expected error instead of throwing it, and declare it in the return type.
+Let unexpected errors, such as a failed query, throw:
+
+```ts
+async function getActiveUser(id: number): Promise<User | UserNotFoundError | UserBlockedError> {
+  const user = await db.users.find(id)
+  if (!user) {
+    return new UserNotFoundError(id)
+  }
+  return user.blocked ? new UserBlockedError() : user
+}
+```
+
+TypeScript lets the caller use the value only after it rules out the errors:
+
+```ts
+const user = await getActiveUser(id)
+if (user instanceof Error) {
+  return user
+}
+console.log(user.email)
+```
+
+When the caller cannot handle an expected error, throw it:
+
+```ts
+const user = await getActiveUser(session.userId)
+if (user instanceof Error) {
+  throw user
+}
+```
+
+To also recognize errors created in another realm, such as an iframe or a `node:vm` context, check `isError(user)` instead of `user instanceof Error`; it does so where the runtime has `Error.isError`.
+
+To reuse the value or the errors of a result in other types, such as the return type of a function that passes the errors on, use `InferValue` and `InferError`:
+
+```ts
+type Result = Awaited<ReturnType<typeof getActiveUser>>
+
+type ActiveUser = InferValue<Result> // User
+type ActiveUserError = InferError<Result> // UserNotFoundError | UserBlockedError
+```
+
+These helpers rely on TypeScript's structural `Error` type, so objects with string-valued `name` and `message` properties are also treated as errors.
+
+## Handle each error
+
+To turn each error into a result of its own, such as an HTTP response, pass `matchError` a handler for each error name of the union.
+It calls the handler for the name of the error and returns its result:
+
+```ts
+import { matchError } from "fehler"
+
+function toResponse(error: UserNotFoundError | UserBlockedError) {
+  return matchError(error, {
+    UserNotFoundError: e => ({ status: 404, message: `No user ${e.data}.` }),
+    UserBlockedError: () => ({ status: 403, message: "Your account is blocked." }),
+  })
+}
+```
+
+TypeScript requires a handler for every error of the union, so adding an error to a return type points to every `matchError` that must handle it.
+
+Every error of the union must have a literal name: pass the name to `defineError` as a string literal.
+A native error, such as `Error` or `TypeError`, has none: an unexpected error does not belong in a return type.
+
+A `switch` on `error.name` narrows the error just as well, when statements read better than an expression.
+
+## Convert an expected exception into an error
+
+Some exceptions are expected outcomes, such as `new URL` throwing on invalid user input.
+Pass the code to `trySync` with a function that turns what it throws into an error value:
+
+```ts
+import { trySync } from "fehler"
+
+class InvalidUrlError extends defineError(
+  "InvalidUrlError",
+  (url: string) => `Invalid URL ${url}.`,
+) {}
+
+const url = trySync(
+  () => new URL(input),
+  cause => new InvalidUrlError(input, { cause }),
+)
+// URL | InvalidUrlError
+```
+
+Wrap only the call that throws the expected exception, so that a bug elsewhere still throws, and rethrow an unexpected exception of the call itself.
+`trySync` catches only synchronous exceptions; for a promise, do the same in its `.catch`:
+
+```ts
+const user = await db.users.insert({ email }).catch((cause: unknown) => {
+  if (isUniqueViolation(cause)) {
+    return new EmailTakenError(email, { cause })
+  }
+  throw cause
+})
+```
+
+## Find an error in the cause chain
+
+When an error is wrapped as the `cause` of another, such as of an exception that a caller threw, find it with `findCause`.
+It returns the first error of the class in the `cause` chain, starting with the error itself:
+
+```ts
+import { findCause } from "fehler"
+
+const notFound = findCause(error, UserNotFoundError)
+if (notFound) {
+  console.log(notFound.data)
+}
+```
+
+## Acknowledgments
+
+fehler was inspired by [errore](https://github.com/remorses/errore) and its approach to errors as values in TypeScript.
+It takes a different approach to defining errors, uses the native `name` property as the discriminant, and lets unexpected exceptions propagate.
+
+## License
+
+MIT

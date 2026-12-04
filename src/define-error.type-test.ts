@@ -1,0 +1,77 @@
+import { describe, expectTypeOf, test } from "bun:test"
+
+import { defineError, type NamedError } from "./define-error"
+
+describe("defineError", () => {
+  test("gives the error a literal name", () => {
+    class NotFoundError extends defineError("NotFoundError", "Not found.") {}
+    expectTypeOf(new NotFoundError().name).toEqualTypeOf<"NotFoundError">()
+    expectTypeOf(new NotFoundError()).toExtend<NamedError<"NotFoundError">>()
+  })
+
+  test("takes options for an error with a static message", () => {
+    class NotFoundError extends defineError("NotFoundError", "Not found.") {}
+    new NotFoundError()
+    new NotFoundError({ message: "Gone.", cause: new Error() })
+    // @ts-expect-error An error with a static message has no data.
+    new NotFoundError("42")
+    // @ts-expect-error An error with a static message has no data.
+    void new NotFoundError().data
+  })
+
+  test("takes the data of the message function and then options", () => {
+    class UserNotFoundError extends defineError(
+      "UserNotFoundError",
+      (id: string) => `User ${id} not found.`,
+    ) {}
+    expectTypeOf(new UserNotFoundError("42").data).toEqualTypeOf<string>()
+    new UserNotFoundError("42", { cause: new Error() })
+    // @ts-expect-error The data is required.
+    new UserNotFoundError()
+    // @ts-expect-error The data has the type of the message function parameter.
+    new UserNotFoundError(42)
+  })
+
+  test("makes the data optional when it accepts undefined", () => {
+    class ImportError extends defineError(
+      "ImportError",
+      (file?: string) => `Import${file ? ` of ${file}` : ""} failed.`,
+    ) {}
+    new ImportError()
+    expectTypeOf(new ImportError().data).toEqualTypeOf<string | undefined>()
+    class RetryError extends defineError(
+      "RetryError",
+      (attempt: number = 1) => `Attempt ${attempt} failed.`,
+    ) {}
+    new RetryError()
+    expectTypeOf(new RetryError(2).data).toEqualTypeOf<number | undefined>()
+  })
+
+  test("rejects a message function of other than one parameter", () => {
+    // @ts-expect-error A function without parameters would take the options for the data.
+    defineError("FailedError", () => "Failed.")
+    // @ts-expect-error Pass several values as one object.
+    defineError("RangeError", (min: number, max: number) => `Out of ${min}..${max}.`)
+    // @ts-expect-error The options would be ambiguous with an optional second parameter.
+    defineError("RangeError", (min: number, max?: number) => `Out of ${min}..${max}.`)
+    // @ts-expect-error The options would be ambiguous with a rest parameter.
+    defineError("RangeError", (...bounds: number[]) => `Out of ${bounds.join("..")}.`)
+  })
+
+  test("rejects an unannotated parameter of a function written in the call", () => {
+    // @ts-expect-error No data would satisfy the parameter.
+    defineError("FailedError", reason => String(reason))
+  })
+
+  test("distinguishes errors of the same shape by name", () => {
+    class AError extends defineError("AError") {}
+    class BError extends defineError("BError") {}
+    const error = new AError() as AError | BError
+    if (error instanceof BError) {
+      expectTypeOf(error).toEqualTypeOf<BError>()
+    }
+    // @ts-expect-error The names differ.
+    const b: BError = new AError()
+    void b
+  })
+})

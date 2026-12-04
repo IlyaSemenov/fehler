@@ -1,0 +1,41 @@
+# Decisions
+
+Trade-offs between designs of fehler: what each decision chose, the alternatives it weighed, their costs, and the other projects that chose an alternative.
+
+## Scope
+
+- [Expected errors as values, unexpected errors thrown](scope/expected-and-unexpected-errors.md): the package serves errors that the caller must handle, rather than every failure or a `Result` type with its combinators.
+
+## Defining errors
+
+- [A base class to extend](errors/base-class-to-extend.md): `class X extends defineError(...)`, a value and a type of one name with a body for members, rather than a class assigned to a constant, which needs a type alias.
+- [A literal `name` as the discriminant](errors/literal-name.md): the native `name`, rather than a `_tag` of its own.
+- [The message built by a function](errors/message-function.md): a function of the data, rather than a template with `$param` placeholders.
+- [Data under `error.data`](errors/data-property.md): the constructor argument stored in one property, rather than its properties copied onto the error, and named `data`, rather than `details`, `context`, or `params`.
+- [A message function of one parameter](errors/message-function-of-one-parameter.md): several values as one object, rather than a parameter for each, and a type error for other arities and for a parameter without a type, at the cost of generic formatters.
+- [Constructor arguments chosen by the definition](errors/constructor-arguments.md): the options alone for a class without data and after the data for a class with data, rather than one shape for every class or the options mixed into the data.
+- [An empty message without a default](errors/empty-message.md): rather than the name as the message.
+- [The name on the instance](errors/name-on-the-instance.md): an own property that is not enumerable, rather than a property of the prototype, so that Bun starts the stack with it.
+- [No fingerprint](errors/no-fingerprint.md): the name already groups errors, rather than a `fingerprint` of the name or of the name and a message template.
+
+## Matching errors
+
+- [Only errors with literal names in `matchError`](matching/named-errors-only.md): a union with a native error or a template name is a type error and an error without an own handler is thrown, rather than a fallback handler or `undefined`.
+- [Handlers typed by their results](matching/handler-types.md): a type argument of the result of each name, rather than of the handlers object, which loses the types of their parameters or accepts handlers of other names.
+
+## Catching exceptions
+
+- [`trySync` with a required `onThrow`](exceptions/try-sync.md): the caller chooses which exception becomes which expected error, rather than a default wrapper, a filter by class, or no function at all; and no `tryAsync`, since `.catch` does the same for a promise.
+- [`isError` by `Error.isError`](exceptions/is-error.md): with `instanceof Error` where the runtime lacks it, rather than `instanceof Error` alone.
+
+## Testing
+
+- [Package tests on the sources](testing/package-tests-on-sources.md): `paths` resolves the package name to `src/`, and a package test of its own checks the packed package as a consumer installs it, rather than every test on the built package.
+
+## Writing a decision
+
+- Write each decision in a file of its own under its topic directory, such as `decisions/errors/`, and list it in that topic's section of this index; add a topic only when none fits.
+- Write in it the chosen design, the alternatives it weighs, and their costs.
+- Mention another project, such as `errore`, only when its design is an alternative that the decision weighs.
+- Add readable code examples where they make the designs easier to compare, such as the calls that users write.
+- In a comment beside the code of a decision, state its reason in one clause; do not link the decision from the code.

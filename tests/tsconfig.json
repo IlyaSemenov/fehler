@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig",
+  "compilerOptions": {
+    "paths": {
+      "fehler": ["../src"]
+    }
+  },
+  "include": ["**/*.ts"],
+  "exclude": ["package/fixtures"]
+}

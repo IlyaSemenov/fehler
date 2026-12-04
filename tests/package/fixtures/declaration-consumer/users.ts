@@ -1,0 +1,41 @@
+// Uses the modules of the consumer through their emitted declarations; each checked call stays on one line, where every version of TypeScript reports its error.
+
+import { type DataErrorClass, matchError } from "fehler"
+
+import {
+  ForbiddenError,
+  RetryErrorBase,
+  UserBlockedError,
+  UserNotFoundError,
+} from "../declarations/errors.js"
+import {
+  type ActiveUser,
+  type ActiveUserError,
+  getActiveUser,
+  toResponse,
+  type User,
+} from "../declarations/users.js"
+
+const user = getActiveUser(1)
+if (!(user instanceof Error)) {
+  const email: string = user.email
+  void email
+}
+
+const value: User = {} as ActiveUser
+const errors: UserNotFoundError | UserBlockedError = {} as ActiveUserError
+void [value, errors]
+
+const response: { status: 404; id: number } | { status: 403 } = toResponse(new UserNotFoundError(1))
+void response
+
+const status: 403 = new ForbiddenError().status
+const id: number = new UserNotFoundError(1).data
+const base: DataErrorClass<"RetryError", number | undefined> = RetryErrorBase
+void [status, id, base]
+
+// @ts-expect-error The data is a number.
+new UserNotFoundError("1")
+
+// @ts-expect-error UserBlockedError has no handler.
+matchError(errors, { UserNotFoundError: () => 404 })
