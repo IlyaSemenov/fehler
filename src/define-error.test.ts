@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 
-import { defineError } from "./define-error"
+import { type DefinedErrorOptions, defineError } from "./define-error"
 
 describe("an error with a static message", () => {
   class NotFoundError extends defineError("NotFoundError", "Not found.") {}
@@ -15,15 +15,35 @@ describe("an error with a static message", () => {
     expect("data" in error).toBe(false)
   })
 
-  test("takes a cause and a message that replaces the default one", () => {
+  test("takes a message that replaces the default one and a cause", () => {
+    const cause = new Error("Disk failure.")
+    const error = new NotFoundError("Linked project was deleted.", { cause })
+    expect(error.message).toBe("Linked project was deleted.")
+    expect(error.cause).toBe(cause)
+  })
+
+  test("takes an empty message that replaces the default one", () => {
+    expect(new NotFoundError("").message).toBe("")
+  })
+
+  test("takes the message and a cause in the options", () => {
     const cause = new Error("Disk failure.")
     const error = new NotFoundError({ message: "Linked project was deleted.", cause })
     expect(error.message).toBe("Linked project was deleted.")
     expect(error.cause).toBe(cause)
   })
 
+  test("keeps the default message for an undefined message, ignoring the message of the options after it", () => {
+    const cause = new Error("Disk failure.")
+    const options: DefinedErrorOptions = { message: "Linked project was deleted.", cause }
+    const error = new NotFoundError(undefined, options)
+    expect(error.message).toBe("Not found.")
+    expect(error.cause).toBe(cause)
+  })
+
   test("has no cause unless the options give one", () => {
     expect(Object.hasOwn(new NotFoundError(), "cause")).toBe(false)
+    expect(Object.hasOwn(new NotFoundError("Gone."), "cause")).toBe(false)
     expect(Object.hasOwn(new NotFoundError({ message: "Gone." }), "cause")).toBe(false)
   })
 
@@ -53,22 +73,27 @@ describe("an error without a default message", () => {
 
   test("takes the message and a cause", () => {
     const cause = new Error("Store closed.")
-    const error = new OrderRejectedError({ message: "The store is closed on Sundays.", cause })
+    const error = new OrderRejectedError("The store is closed on Sundays.", { cause })
     expect(error.name).toBe("OrderRejectedError")
     expect(error.message).toBe("The store is closed on Sundays.")
     expect(error.cause).toBe(cause)
     expect("data" in error).toBe(false)
+  })
+
+  test("takes the message and a cause in the options", () => {
+    const cause = new Error("Store closed.")
+    const error = new OrderRejectedError({ message: "The store is closed on Sundays.", cause })
+    expect(error.message).toBe("The store is closed on Sundays.")
+    expect(error.cause).toBe(cause)
   })
 })
 
 describe("an error with an empty default message", () => {
   class CancelledError extends defineError("CancelledError", "") {}
 
-  test("has an empty message unless the options give one", () => {
+  test("has an empty message unless the constructor gives one", () => {
     expect(new CancelledError().message).toBe("")
-    expect(new CancelledError({ message: "Cancelled by the user." }).message).toBe(
-      "Cancelled by the user.",
-    )
+    expect(new CancelledError("Cancelled by the user.").message).toBe("Cancelled by the user.")
   })
 
   test("starts its stack with the name alone", () => {
@@ -109,7 +134,7 @@ describe("an error with a message function", () => {
     expect(JSON.stringify(error)).toBe('{"data":{"size":3072,"limit":2048}}')
   })
 
-  test("keeps a string as data", () => {
+  test("keeps a string as data rather than the message", () => {
     class UserNotFoundError extends defineError(
       "UserNotFoundError",
       (id: string) => `User ${id} not found.`,
@@ -117,6 +142,16 @@ describe("an error with a message function", () => {
     const error = new UserNotFoundError("42")
     expect(error.message).toBe("User 42 not found.")
     expect(error.data).toBe("42")
+  })
+
+  test("keeps data with the properties of the options as data", () => {
+    class LoginError extends defineError(
+      "LoginError",
+      (data: { message: string }) => `Login failed: ${data.message}`,
+    ) {}
+    const error = new LoginError({ message: "Invalid token." })
+    expect(error.message).toBe("Login failed: Invalid token.")
+    expect(error.data).toEqual({ message: "Invalid token." })
   })
 
   test("keeps omitted data as undefined, which the default parameter does not replace", () => {

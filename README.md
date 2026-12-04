@@ -121,25 +121,33 @@ export class ForbiddenError extends defineError("ForbiddenError", "Access denied
 
 ### Override the message or attach a cause
 
-Pass the options to the constructor.
-`message` replaces the message of the class, and `cause` keeps the exception that led to the error as the native `error.cause`:
+Pass the message and the options to the constructor, as to `new Error`.
+The message replaces the message of the class, and `cause` keeps the exception that led to the error as the native `error.cause`:
 
 ```ts
-new UserBlockedError({ message: "User is blocked until tomorrow." })
+new UserBlockedError("User is blocked until tomorrow.", { cause })
 
-// A class defined with a message function takes the data first.
-new EmailTakenError(email, { cause: uniqueViolation })
+// A cause alone keeps the message of the class.
+new UserBlockedError({ cause })
 ```
 
-When every error of a class needs a message of its own, omit the message in `defineError` and pass it in the constructor options:
+Alternatively, pass the message in the options together with the cause, such as `new UserBlockedError({ message, cause })`.
+
+A class defined with a message function takes the data first, and the message in the options:
+
+```ts
+new EmailTakenError(email, { message: "Email is taken by a deleted account.", cause })
+```
+
+When every error of a class needs a message of its own, omit the message in `defineError` and pass it to the constructor:
 
 ```ts
 export class OrderRejectedError extends defineError("OrderRejectedError") {}
 
-new OrderRejectedError({ message: "The store is closed on Sundays." })
+new OrderRejectedError("The store is closed on Sundays.")
 ```
 
-When the name says everything about an error, give the class an empty message, and its errors need no options:
+When the name says everything about an error, give the class an empty message, and create its errors without arguments:
 
 ```ts
 export class CancelledError extends defineError("CancelledError", "") {}

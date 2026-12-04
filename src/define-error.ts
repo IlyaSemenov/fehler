@@ -15,12 +15,18 @@ export type DataError<Name extends string, Data> = NamedError<Name> & {
 
 /** Class of named errors without data, returned by {@link defineError} for a static message. */
 export interface NamedErrorClass<Name extends string> {
-  new (options?: DefinedErrorOptions): NamedError<Name>
+  new (
+    ...args: [options?: DefinedErrorOptions] | [message: string | undefined, options?: ErrorOptions]
+  ): NamedError<Name>
 }
 
 /** Class of named errors without data whose constructor requires a message, returned by {@link defineError} without a default message or with one that may be `undefined`. */
 export interface RequiredMessageErrorClass<Name extends string> {
-  new (options: DefinedErrorOptions & { message: string }): NamedError<Name>
+  new (
+    ...args:
+      | [message: string, options?: ErrorOptions]
+      | [options: DefinedErrorOptions & { message: string }]
+  ): NamedError<Name>
 }
 
 /** Class of named errors with data, returned by {@link defineError} for a message function. */
@@ -59,19 +65,24 @@ export type ValidMessageFunction<Message extends (data: never) => string> = [
  * class NotFoundError extends defineError("NotFoundError", "Not found.") {}
  * ```
  *
- * The constructor takes optional {@link DefinedErrorOptions}.
+ * The constructor takes a message that replaces the default one, followed by optional `ErrorOptions`, as `new Error` does, or {@link DefinedErrorOptions} alone:
+ *
+ * ```ts
+ * new NotFoundError("Project was deleted.", { cause })
+ * new NotFoundError({ cause })
+ * ```
  */
 export function defineError<Name extends string>(name: Name, message: string): NamedErrorClass<Name>
 
 /**
  * Defines a base class of errors with the given `name` whose constructor requires a message, since the default message is omitted or may be `undefined`.
  *
- * Pass the message in the {@link DefinedErrorOptions}:
+ * Pass the message as the first argument, as to `new Error`, or in the `message` of {@link DefinedErrorOptions}:
  *
  * ```ts
  * class OrderRejectedError extends defineError("OrderRejectedError") {}
  *
- * new OrderRejectedError({ message: "The store is closed on Sundays." })
+ * new OrderRejectedError("The store is closed on Sundays.")
  * ```
  */
 export function defineError<Name extends string>(
@@ -106,12 +117,17 @@ export function defineError(
     declare readonly data: unknown
 
     constructor(...args: unknown[]) {
-      const [data, options] = (typeof message === "function" ? args : [undefined, args[0]]) as [
-        unknown,
-        DefinedErrorOptions | undefined,
-      ]
+      const [data, ownMessage, options] = (
+        typeof message === "function"
+          ? // The data is never inspected, so that data of any shape cannot be taken for the options.
+            [args[0], (args[1] as DefinedErrorOptions | undefined)?.message, args[1]]
+          : typeof args[0] === "string" || args[0] === undefined
+            ? // As in `new Error`, a `message` property of the options after a message is ignored.
+              [undefined, args[0], args[1]]
+            : [undefined, (args[0] as DefinedErrorOptions).message, args[0]]
+      ) as [unknown, string | undefined, ErrorOptions | undefined]
       // The options go to Error as they are, so that a missing cause stays missing as in a native error.
-      super(options?.message ?? (typeof message === "function" ? message(data) : message), options)
+      super(ownMessage ?? (typeof message === "function" ? message(data) : message), options)
       // An own property, unlike one of the prototype, starts the stack of a subclass instance with the name in Bun.
       // It is not enumerable, as the name of a native error.
       Object.defineProperty(this, "name", { value: name, writable: true, configurable: true })

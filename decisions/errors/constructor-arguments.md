@@ -1,22 +1,35 @@
 # Constructor arguments chosen by the definition
 
-The definition decides the constructor arguments: a class with a message string takes the options alone, a class without a message takes the options with the [required message](required-message.md), and a class with a message function takes the data first, then the options.
+The definition decides the constructor arguments: a class with a message string or without a message takes a message and `ErrorOptions`, as `new Error(message, options)` does, or the options alone, and a class with a message function takes the data first, then the options.
 
 ```ts
+// A class with a message string or without a message
+new UserBlockedError("User is blocked until tomorrow.", { cause })
+
 // A class with a message string
-new UserBlockedError({ message: "User is blocked until tomorrow." })
+new UserBlockedError({ cause })
 
 // A class with a message function
-new EmailTakenError(email, { cause: uniqueViolation })
+new EmailTakenError(email, { message: "Email is taken by a deleted account.", cause })
 ```
 
-Whether the message is a function decides the positions of the data and the options, so the constructor never inspects its arguments, and data of any shape, such as `{ message: string }`, cannot be taken for the options.
+A class defined without a message function takes a message first, just as a class defined with `(message: string) => message` does.
+Changing the definition from one to the other, such as to format all the messages of a class in one place, keeps the calls `new E(message)` and `new E(message, { cause })`.
+
+Whether the message is a function decides the positions of the data and the options, so data of any shape, such as a string or `{ message: string }`, is never taken for the message or the options.
+Only a class without data tells a message from the options: a string or `undefined` as its first argument is the message.
 
 The alternatives:
 
+- The message in the options alone, as `new UserBlockedError({ message })`, gives the message one place for every class, and a call shows that it passes a message rather than data without the definition.
+  A class that gains a message function of a string, such as ``(reason: string) => `Login failed: ${reason}` ``, then fails to compile at each call that passes a message, while with a message first each such call keeps compiling and passes the message as the data of a new message.
+  The types catch it only for data that differs from the options: data such as `{ message: string }` keeps those calls compiling too.
+  But a class without data would take a message unlike `new Error`, and in a longer call than a class whose message function returns its data.
+- Taking the message first only in a class without a default message would give fewer forms of the call.
+  But adding a default message to a class would break the calls that pass their own.
+- A constructor of the subclass that takes the message first, as `constructor(message: string, options?: ErrorOptions)`, lets each class choose its form.
+  But every such class would repeat the constructor.
 - One shape for every class, such as `(data?, options?)`, would not change when a class gains data.
-  But a class without data would need `new UserBlockedError(undefined, { cause })`.
+  But a class without data would take a cause alone only as `new UserBlockedError(undefined, { cause })`.
 - The options mixed into the data, as `errore` does with `new NotFoundError({ id, cause })`, would take one object.
   But `cause` and `message` would be reserved names of the data, and data that is not an object could not take options.
-- A message string as the first argument, as `new Error(message, options)` takes, would mirror the native constructor.
-  But it would clash with data that is a string.

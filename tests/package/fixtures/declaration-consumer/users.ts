@@ -39,14 +39,19 @@ void response
 const status: 403 = new ForbiddenError().status
 const id: number = new UserNotFoundError(1).data
 const base: DataErrorClass<"RetryError", number | undefined> = RetryErrorBase
-const rejected: OrderRejectedError = new OrderRejectedError({ message: "Rejected." })
-void [status, id, base, rejected]
+const blocked: UserBlockedError = new UserBlockedError(undefined, { cause: new Error() })
+const rejected: OrderRejectedError = new OrderRejectedError("Rejected.", { cause: new Error() })
+const rejectedByOptions: OrderRejectedError = new OrderRejectedError({ message: "Rejected." })
+void [status, id, base, blocked, rejected, rejectedByOptions]
 
 // @ts-expect-error The data is a number.
 new UserNotFoundError("1")
 
 // @ts-expect-error The message is required.
 new OrderRejectedError({})
+
+// @ts-expect-error The message is required.
+new OrderRejectedError(undefined, { cause: new Error() })
 
 // @ts-expect-error UserBlockedError has no handler.
 matchError(errors, { UserNotFoundError: () => 404 })

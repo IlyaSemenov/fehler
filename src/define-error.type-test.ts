@@ -1,6 +1,6 @@
 import { describe, expectTypeOf, test } from "bun:test"
 
-import { defineError, type NamedError } from "./define-error"
+import { type DefinedErrorOptions, defineError, type NamedError } from "./define-error"
 
 describe("defineError", () => {
   test("gives the error a literal name", () => {
@@ -9,29 +9,44 @@ describe("defineError", () => {
     expectTypeOf(new NotFoundError()).toExtend<NamedError<"NotFoundError">>()
   })
 
-  test("takes options for an error with a static message", () => {
+  test("takes a message and options or options alone for an error with a static message", () => {
     class NotFoundError extends defineError("NotFoundError", "Not found.") {}
     new NotFoundError()
+    new NotFoundError("Gone.")
+    new NotFoundError("Gone.", { cause: new Error() })
+    new NotFoundError(undefined, { cause: new Error() })
     new NotFoundError({ message: "Gone.", cause: new Error() })
+    expectTypeOf<ConstructorParameters<typeof NotFoundError>>().toEqualTypeOf<
+      [options?: DefinedErrorOptions] | [message: string | undefined, options?: ErrorOptions]
+    >()
+    // @ts-expect-error The message is passed either first or in the options alone.
+    new NotFoundError("Gone.", { message: "Gone." })
     // @ts-expect-error An error with a static message has no data.
-    new NotFoundError("42")
+    new NotFoundError(42)
     // @ts-expect-error An error with a static message has no data.
     void new NotFoundError().data
   })
 
-  test("requires a message in the options for an error without a default message", () => {
+  test("requires a message for an error without a default message", () => {
     class OrderRejectedError extends defineError("OrderRejectedError") {}
-    new OrderRejectedError({ message: "The store is closed on Sundays." })
+    new OrderRejectedError("The store is closed on Sundays.")
+    new OrderRejectedError("The store is closed on Sundays.", { cause: new Error() })
     new OrderRejectedError({ message: "The store is closed on Sundays.", cause: new Error() })
-    expectTypeOf(new OrderRejectedError({ message: "Rejected." })).toExtend<
-      NamedError<"OrderRejectedError">
+    expectTypeOf(new OrderRejectedError("Rejected.")).toExtend<NamedError<"OrderRejectedError">>()
+    expectTypeOf<ConstructorParameters<typeof OrderRejectedError>>().toEqualTypeOf<
+      | [message: string, options?: ErrorOptions]
+      | [options: DefinedErrorOptions & { message: string }]
     >()
     // @ts-expect-error The message is required.
     new OrderRejectedError()
     // @ts-expect-error The message is required.
+    new OrderRejectedError(undefined, { cause: new Error() })
+    // @ts-expect-error The message is required.
     new OrderRejectedError({ cause: new Error() })
+    // @ts-expect-error The message is passed either first or in the options alone.
+    new OrderRejectedError("Rejected.", { message: "Rejected." })
     // @ts-expect-error An error without a message has no data.
-    void new OrderRejectedError({ message: "Rejected." }).data
+    void new OrderRejectedError("Rejected.").data
   })
 
   test("allows the constructor options to be omitted for an empty default message", () => {
@@ -40,10 +55,10 @@ describe("defineError", () => {
     new CancelledError({ cause: new Error() })
   })
 
-  test("requires a message in the options for a default message that may be undefined", () => {
+  test("requires a message for a default message that may be undefined", () => {
     const defaultMessage = undefined as string | undefined
     class OrderRejectedError extends defineError("OrderRejectedError", defaultMessage) {}
-    new OrderRejectedError({ message: "Rejected." })
+    new OrderRejectedError("Rejected.")
     // @ts-expect-error The message is required.
     new OrderRejectedError()
   })
