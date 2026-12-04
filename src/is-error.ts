@@ -1,8 +1,9 @@
 /**
  * Returns whether the value is an error.
  *
- * Uses `Error.isError` where the runtime has it, which also recognizes errors from other realms, and `instanceof Error` elsewhere.
+ * Recognizes the value by `Error.isError` where the runtime has it, which also recognizes errors from other realms, or by `instanceof Error`.
  */
 export function isError(value: unknown): value is Error {
-  return typeof Error.isError === "function" ? Error.isError(value) : value instanceof Error
+  // `instanceof Error` also where `Error.isError` exists, since Bun's misses a `DOMException`: https://github.com/oven-sh/bun/issues/48579
+  return (typeof Error.isError === "function" && Error.isError(value)) || value instanceof Error
 }

@@ -11,6 +11,10 @@ test("recognizes errors", () => {
   expect(isError(undefined)).toBe(false)
 })
 
+test("recognizes a DOMException", () => {
+  expect(isError(new DOMException("Aborted.", "AbortError"))).toBe(true)
+})
+
 test("recognizes an error of another realm with Error.isError", () => {
   expect(isError(runInNewContext("new Error()"))).toBe(true)
 })

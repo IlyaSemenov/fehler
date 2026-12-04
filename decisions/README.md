@@ -26,7 +26,7 @@ Trade-offs between designs of fehler: what each decision chose, the alternatives
 ## Catching exceptions
 
 - [`trySync` with a required `onThrow`](exceptions/try-sync.md): the caller chooses which exception becomes which expected error, rather than a default wrapper, a filter by class, or no function at all; and no `tryAsync`, since `.catch` does the same for a promise.
-- [`isError` by `Error.isError`](exceptions/is-error.md): with `instanceof Error` where the runtime lacks it, rather than `instanceof Error` alone.
+- [`isError` by `Error.isError` or `instanceof Error`](exceptions/is-error.md): either check recognizes an error, rather than `instanceof Error` alone, or `Error.isError` alone where the runtime has it, which misses a `DOMException` in Bun.
 
 ## Linting
 
