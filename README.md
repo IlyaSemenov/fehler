@@ -263,6 +263,29 @@ if (notFound) {
 }
 ```
 
+To find an error by its name or another property, use `findCauseBy`.
+For example, when its signal is aborted without a reason, `fetch` rejects with a `DOMException` named `"AbortError"`, while other names, such as `"TimeoutError"`, mean other failures:
+
+```ts
+import { findCauseBy } from "fehler"
+
+if (findCauseBy(error, e => e.name === "AbortError")) {
+  return // The request was cancelled.
+}
+```
+
+Pass a type guard to narrow the type of the returned error:
+
+```ts
+const coded = findCauseBy(
+  error,
+  (e): e is Error & { code: string } => "code" in e && typeof e.code === "string",
+)
+console.log(coded?.code)
+```
+
+Both functions follow only `cause`, not the `errors` of an `AggregateError`, and stop at a cause that is not an error, such as a plain object.
+
 ## Linting
 
 To catch an error name that differs from its class name, enable the `consistent-error-name` rule of the lint plugin `fehler/eslint`.

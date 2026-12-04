@@ -22,6 +22,7 @@ Trade-offs between designs of fehler: what each decision chose, the alternatives
 
 - [Only errors with literal names in `matchError`](matching/named-errors-only.md): a union with a native error or a template name is a type error and an error without an own handler is thrown, rather than a fallback handler or `undefined`.
 - [Handlers typed by their results](matching/handler-types.md): a type argument of the result of each name, rather than of the handlers object, which loses the types of their parameters or accepts handlers of other names.
+- [`findCauseBy` beside `findCause`](matching/find-cause-by.md): a function of its own that finds a cause by a predicate, rather than a predicate or an error name as the second argument of `findCause`, or a helper for cancellation.
 
 ## Catching exceptions
 

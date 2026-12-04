@@ -90,6 +90,7 @@ describe.each(["node", "bun"])("%s", runtime => {
       responses: ["alice@example.com", { status: 403 }, { status: 404, id: 3 }],
       invalidUrl: ["Invalid URL not a url.", true],
       cause: 3,
+      abort: ["AbortError", 20],
       string: "UserBlockedError: User is blocked.",
       stack: "ForbiddenError: Access denied.",
       status: 403,

@@ -1,4 +1,11 @@
-import { findCause, type InferError, type InferValue, matchError, trySync } from "fehler"
+import {
+  findCause,
+  findCauseBy,
+  type InferError,
+  type InferValue,
+  matchError,
+  trySync,
+} from "fehler"
 
 import { InvalidUrlError, UserBlockedError, UserNotFoundError } from "./errors.ts"
 
@@ -41,4 +48,12 @@ export function parseUrl(input: string) {
 
 export function findNotFound(error: unknown) {
   return findCause(error, UserNotFoundError)
+}
+
+export function findAbort(error: unknown) {
+  return findCauseBy(error, e => e.name === "AbortError")
+}
+
+export function findDomException(error: unknown) {
+  return findCauseBy(error, (e): e is DOMException => e instanceof DOMException)
 }

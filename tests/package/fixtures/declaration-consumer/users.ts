@@ -12,6 +12,8 @@ import {
 import {
   type ActiveUser,
   type ActiveUserError,
+  findAbort,
+  findDomException,
   getActiveUser,
   toResponse,
   type User,
@@ -26,6 +28,10 @@ if (!(user instanceof Error)) {
 const value: User = {} as ActiveUser
 const errors: UserNotFoundError | UserBlockedError = {} as ActiveUserError
 void [value, errors]
+
+const abort: Error | undefined = findAbort(new Error())
+const domException: DOMException | undefined = findDomException(new Error())
+void [abort, domException]
 
 const response: { status: 404; id: number } | { status: 403 } = toResponse(new UserNotFoundError(1))
 void response

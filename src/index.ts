@@ -15,7 +15,7 @@ export {
   type NamedErrorsOnly,
   type UnnamedError,
 } from "./error-name"
-export { findCause } from "./find-cause"
+export { findCause, findCauseBy } from "./find-cause"
 export { type InferError, type InferValue } from "./infer"
 export { isError } from "./is-error"
 export { matchError, type ErrorHandlers } from "./match-error"
