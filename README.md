@@ -45,8 +45,10 @@ A library can return such errors from its public API without making its users ad
 npm install fehler
 ```
 
-fehler is ESM-only and runs on any runtime with ES2022, such as Node.js, Bun, or a browser.
-It needs TypeScript 5.0 or newer with `strictNullChecks`.
+fehler runs on Node.js 18 or newer, Bun, Deno, and current browsers.
+The package is published as ESM only.
+
+The type definitions require TypeScript 5.0 or newer with `strictNullChecks`.
 
 ## Define errors
 
