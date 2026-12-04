@@ -1,5 +1,12 @@
 # fehler
 
+## 2.1.1
+
+### Patch Changes
+
+- 68de1f2: Fix a type error for `undefined` options in the constructor arguments of a class with a message function, such as `ConstructorParameters<typeof UserNotFoundError>`, under `exactOptionalPropertyTypes`.
+- deb61aa: Fix a type error when a library that takes `abstract new (...args: never[]) => Error` gets a class defined without a message function.
+
 ## 2.1.0
 
 ### Minor Changes
