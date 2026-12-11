@@ -36,6 +36,7 @@ Trade-offs between designs of fehler: what each decision chose, the alternatives
 
 - [The lint plugin as a subpath of the package](linting/plugin-entry-point.md): `fehler/eslint` rather than a package of its own; its declarations use types of their own, so that consumers type-check them without installing ESLint.
 - [A suggestion rather than an autofix](linting/suggestion-rather-than-autofix.md): `consistent-error-name` replaces the error name with the class name on request, rather than on `--fix` or by renaming the class.
+- [A lint rule for discarded errors that needs type information](linting/discarded-error-rule.md): `no-discarded-error` works only in ESLint and throws without types, rather than no rule, a rule that works without types, or one that passes silently; it accepts an explicit `void`.
 
 ## Testing
 

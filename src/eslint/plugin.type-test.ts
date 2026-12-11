@@ -8,7 +8,10 @@ import { plugin } from "./plugin"
 
 test("is an ESLint plugin", () => {
   expectTypeOf(plugin).toExtend<ESLint.Plugin>()
-  defineConfig({ plugins: { fehler: plugin }, rules: { "fehler/consistent-error-name": "error" } })
+  defineConfig({
+    plugins: { fehler: plugin },
+    rules: { "fehler/consistent-error-name": "error", "fehler/no-discarded-error": "error" },
+  })
 })
 
 test("is a plugin of a typescript-eslint configuration", () => {

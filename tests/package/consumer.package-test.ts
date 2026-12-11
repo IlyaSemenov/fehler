@@ -162,4 +162,10 @@ describe("lint plugin", () => {
       'class UserBlockedError extends fehler.defineError("UserBlockedError") {}',
     )
   })
+
+  test("fails when no-discarded-error is enabled in Oxlint", () => {
+    // The format that Oxlint chooses in GitHub Actions omits the message.
+    const args = ["-c", "oxlintrc.no-discarded-error.json", "--format", "default", "errors.ts"]
+    expect(() => lint("oxlint", args)).toThrow("`fehler/no-discarded-error` needs type information")
+  })
 })

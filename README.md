@@ -209,6 +209,7 @@ Call it directly on a result that is not a promise, such as `throwIfError(parseA
 > [!WARNING]
 > Check the result even when a function returns nothing on success.
 > TypeScript does not report an ignored result, so its error is silently lost.
+> Enable [`no-discarded-error`](#linting) in ESLint to catch such calls.
 
 For example, `changeEmail` returns `Promise<undefined | EmailTakenError>`:
 
@@ -334,9 +335,14 @@ Both functions follow only `cause`, not the `errors` of an `AggregateError`, and
 
 ## Linting
 
-To catch an error name that differs from its class name, enable the `consistent-error-name` rule of the lint plugin `fehler/eslint`.
+Enable the rules of the lint plugin `fehler/eslint`:
 
-In ESLint, add the plugin to `eslint.config.js` together with a TypeScript parser, such as typescript-eslint:
+- `consistent-error-name` reports an error name that differs from its class name.
+- `no-discarded-error` reports a call that may return an error and whose result is ignored, such as `await changeEmail(userId, email)`.
+  It needs type information, so it works in ESLint, but not in Oxlint.
+  It can miss an error that a test hook returns, so throw the error there, such as `beforeEach(() => createUser().then(throwIfError))`.
+
+In ESLint, add the plugin to `eslint.config.js` together with typescript-eslint:
 
 ```js
 import fehler from "fehler/eslint"
@@ -344,10 +350,16 @@ import tseslint from "typescript-eslint"
 
 export default [
   {
-    files: ["**/*.ts"],
-    languageOptions: { parser: tseslint.parser },
+    files: ["**/*.{ts,tsx}"],
+    languageOptions: {
+      parser: tseslint.parser,
+      parserOptions: { projectService: true },
+    },
     plugins: { fehler },
-    rules: { "fehler/consistent-error-name": "error" },
+    rules: {
+      "fehler/consistent-error-name": "error",
+      "fehler/no-discarded-error": "error",
+    },
   },
 ]
 ```
@@ -361,8 +373,20 @@ In Oxlint, load it as a JS plugin in `.oxlintrc.json`:
 }
 ```
 
+To find ignored errors in a project that uses Oxlint, also run ESLint with `no-discarded-error`.
+
+### Fix a mismatched error name
+
 Your editor offers to replace the string with the class name.
 `--fix` does not apply it: the replacement changes the runtime `error.name`, and code that matches the old name stops working.
+
+### Ignore an error on purpose
+
+Put `void` before a call, or before its `await`, when its error does not matter:
+
+```ts
+void (await recordVisit(page))
+```
 
 ## Acknowledgments
 
