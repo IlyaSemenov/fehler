@@ -28,7 +28,8 @@ The alternatives:
 - Taking the message first only in a class without a default message would give fewer forms of the call.
   But adding a default message to a class would break the calls that pass their own.
 - A constructor of the subclass that takes the message first, as `constructor(message: string, options?: ErrorOptions)`, lets each class choose its form.
-  But every such class would repeat the constructor.
+  But every such class would repeat a constructor that only passes its arguments on.
+  A class still defines a constructor of its own to build the message from other arguments, such as from the cause.
 - One shape for every class, such as `(data?, options?)`, would not change when a class gains data.
   But a class without data would take a cause alone only as `new UserBlockedError(undefined, { cause })`.
 - The options mixed into the data, as `errore` does with `new NotFoundError({ id, cause })`, would take one object.

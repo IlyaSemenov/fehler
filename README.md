@@ -155,6 +155,40 @@ export class CancelledError extends defineError("CancelledError", "") {}
 new CancelledError()
 ```
 
+### Build the message from the cause
+
+When the message depends on the exception that led to the error, define a constructor that takes the exception.
+For example, when a payment library throws `CardError`:
+
+```ts
+const declineMessages = {
+  expired_card: "Card has expired.",
+  insufficient_funds: "Not enough money on the card.",
+}
+
+export class CardDeclinedError extends defineError("CardDeclinedError") {
+  constructor(cause: CardError) {
+    super(declineMessages[cause.code], { cause })
+  }
+}
+
+new CardDeclinedError(cardError)
+```
+
+When the code handling the error needs `cardError.code` too, make it the [data](#include-data-about-the-failure) of the error:
+
+```ts
+export class CardDeclinedError extends defineError(
+  "CardDeclinedError",
+  (code: CardError["code"]) => declineMessages[code],
+) {}
+
+const error = new CardDeclinedError(cardError.code, { cause: cardError })
+error.data // "expired_card"
+```
+
+Do not pass the whole `cardError` as the data: unlike the cause, the data is included in `JSON.stringify(error)`, which may leak card details.
+
 ### Send an error as JSON
 
 Select the properties to send:
@@ -295,6 +329,8 @@ const user = await db.users.insert({ email }).catch((cause: unknown) => {
   throw cause
 })
 ```
+
+When the message depends on the exception, [build it from the cause](#build-the-message-from-the-cause).
 
 ## Find an error in the cause chain
 
