@@ -1,6 +1,6 @@
 {
   "name": "fehler",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Typed errors for TypeScript: expected failures as values, unexpected failures as exceptions.",
   "keywords": [
     "business-errors",

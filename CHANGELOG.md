@@ -1,5 +1,11 @@
 # fehler
 
+## 2.3.0
+
+### Minor Changes
+
+- 9910707: Add `ignoreError`, which ignores every error of a result, and `ignoreErrorOfType`, which ignores only the errors of the given classes.
+
 ## 2.2.0
 
 ### Minor Changes
