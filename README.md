@@ -206,6 +206,31 @@ console.log(user.email)
 
 Call it directly on a result that is not a promise, such as `throwIfError(parseAge(input))`.
 
+> [!WARNING]
+> Check the result even when a function returns nothing on success.
+> TypeScript does not report an ignored result, so its error is silently lost.
+
+For example, `changeEmail` returns `Promise<undefined | EmailTakenError>`:
+
+```ts
+// Wrong: reports success even if the email is taken.
+await changeEmail(userId, email)
+showSuccess("Email changed.")
+```
+
+Check the result before you report success:
+
+```ts
+const result = await changeEmail(userId, email)
+if (result instanceof Error) {
+  showError(result.message)
+} else {
+  showSuccess("Email changed.")
+}
+```
+
+Where the error is unexpected, such as in the setup of a test, throw it: `await changeEmail(userId, email).then(throwIfError)`.
+
 To reuse the value or the errors of a result in other types, such as the return type of a function that passes the errors on, use `InferValue` and `InferError`:
 
 ```ts
