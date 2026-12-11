@@ -1,5 +1,16 @@
 # fehler
 
+## 2.2.0
+
+### Minor Changes
+
+- 3fd173d: Add the `no-discarded-error` lint rule, which reports calls whose returned error is ignored, for ESLint with typescript-eslint.
+- 8de745e: Add `throwIfError`, which returns the value of a result or throws its error.
+
+### Patch Changes
+
+- 78a2d44: Fix a missing type error for an error created without data when its message function has a required parameter that accepts `undefined`, such as `(reason: string | undefined) => ...`.
+
 ## 2.1.1
 
 ### Patch Changes
