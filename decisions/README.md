@@ -31,6 +31,7 @@ Trade-offs between designs of fehler: what each decision chose, the alternatives
 - [`trySync` with a required `onThrow`](exceptions/try-sync.md): the caller chooses which exception becomes which expected error, rather than a default wrapper, a filter by class, or no function at all; and no `tryAsync`, since `.catch` does the same for a promise.
 - [`isError` by `Error.isError` or `instanceof Error`](exceptions/is-error.md): either check recognizes an error, rather than `instanceof Error` alone, or `Error.isError` alone where the runtime has it, which misses a `DOMException` in Bun.
 - [`throwIfError` for an error that the caller cannot handle](exceptions/throw-if-error.md): one expression that returns the value or throws the error unchanged, rather than a check by the caller, an error that wraps it, or a function that also takes a promise; and not named `orThrow` or `unwrap`.
+- [`ignoreErrorOfType` and `ignoreError` for an error that does not matter](exceptions/ignore-error.md): one takes the classes to ignore and keeps other errors in the type, and the other ignores every error of a result, rather than only `void`, one function for both, error names, or the result and the classes in one call.
 
 ## Linting
 

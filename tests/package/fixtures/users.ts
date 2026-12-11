@@ -1,6 +1,7 @@
 import {
   findCause,
   findCauseBy,
+  ignoreErrorOfType,
   type InferError,
   type InferValue,
   matchError,
@@ -43,6 +44,8 @@ export function toResponse(error: ActiveUserError) {
 export function loadActiveUser(id: number) {
   return Promise.resolve(getActiveUser(id)).then(throwIfError)
 }
+
+export const ignoreBlocked = ignoreErrorOfType(UserBlockedError)
 
 export function parseUrl(input: string) {
   return trySync(

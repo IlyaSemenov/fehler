@@ -1,6 +1,6 @@
 // Type errors that the package reports to a consumer; each directive stands above the line where every version of TypeScript reports its error.
 
-import { defineError, matchError, trySync } from "fehler"
+import { defineError, ignoreErrorOfType, matchError, trySync } from "fehler"
 
 import { UserBlockedError } from "./errors.ts"
 
@@ -17,6 +17,12 @@ defineError("ParseError", input => `${input}`)
 const httpError = new HttpError({ message: "Request failed." })
 // @ts-expect-error HttpError has no literal name.
 matchError(httpError, {})
+
+// @ts-expect-error TypeError has no literal name.
+ignoreErrorOfType(TypeError)
+
+// @ts-expect-error A result is not a class.
+void Promise.resolve(new UserBlockedError()).then(ignoreErrorOfType)
 
 trySync(
   () => 1,

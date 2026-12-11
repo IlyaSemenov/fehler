@@ -9,6 +9,7 @@ import { noDiscardedError } from "./no-discarded-error"
 /** Declarations that the code of every case starts with. */
 const declarations = `
 import { defineError } from "./define-error"
+import { ignoreError, ignoreErrorOfType } from "./ignore-error"
 import { throwIfError } from "./throw-if-error"
 
 class NotFoundError extends defineError("NotFoundError", (id: number) => \`No \${id}.\`) {}
@@ -55,6 +56,14 @@ const valid = [
   {
     name: "error of a promise thrown with throwIfError",
     code: "await updateUser(1).then(throwIfError)",
+  },
+  {
+    name: "only error of a promise ignored with ignoreErrorOfType",
+    code: "await updateUser(1).then(ignoreErrorOfType(NotFoundError))",
+  },
+  {
+    name: "every error of a promise ignored with ignoreError",
+    code: "await blockUser(1).then(ignoreError)",
   },
   { name: "result without errors", code: "await saveUser(1)" },
   { name: "result of any", code: "await untyped()" },
@@ -163,6 +172,11 @@ const invalid = [
   {
     name: "Promise.all of an unknown value and an error",
     code: "await Promise.all([readValue(), updateUser(1)])",
+  },
+  {
+    name: "error that ignoreErrorOfType keeps",
+    code: "await blockUser(1).then(ignoreErrorOfType(NotFoundError))",
+    errors: "BlockedError",
   },
   { name: "promise chain that keeps the error", code: "await updateUser(1).finally(() => {})" },
   {

@@ -15,6 +15,7 @@ export {
   type UnnamedError,
 } from "./error-name"
 export { findCause, findCauseBy } from "./find-cause"
+export { ignoreError, ignoreErrorOfType, type IgnorableResult } from "./ignore-error"
 export { type InferError, type InferValue } from "./infer"
 export { isError } from "./is-error"
 export { matchError, type ErrorHandlers } from "./match-error"

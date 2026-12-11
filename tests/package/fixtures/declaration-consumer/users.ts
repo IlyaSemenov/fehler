@@ -15,6 +15,7 @@ import {
   findAbort,
   findDomException,
   getActiveUser,
+  ignoreBlocked,
   loadActiveUser,
   toResponse,
   type User,
@@ -32,6 +33,9 @@ void [value, errors]
 
 const loaded: Promise<User> = loadActiveUser(1)
 void loaded
+
+const unblocked: User | UserNotFoundError | undefined = ignoreBlocked(getActiveUser(1))
+void unblocked
 
 const abort: Error | undefined = findAbort(new Error())
 const domException: DOMException | undefined = findDomException(new Error())
@@ -76,6 +80,9 @@ new OrderRejectedError({})
 
 // @ts-expect-error The message is required.
 new OrderRejectedError(undefined, { cause: new Error() })
+
+// @ts-expect-error The result cannot contain a UserBlockedError.
+ignoreBlocked(new UserNotFoundError(1))
 
 // @ts-expect-error UserBlockedError has no handler.
 matchError(errors, { UserNotFoundError: () => 404 })

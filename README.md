@@ -240,6 +240,24 @@ console.log(user.email)
 
 Call it directly on a result that is not a promise, such as `throwIfError(parseAge(input))`.
 
+When none of the expected errors matter to the caller, ignore them with `ignoreError`, which replaces an error with `undefined`:
+
+```ts
+import { ignoreError } from "fehler"
+
+const user = await getActiveUser(id).then(ignoreError)
+// User | undefined
+```
+
+To ignore only some errors and keep the others, pass their classes to `ignoreErrorOfType`:
+
+```ts
+import { ignoreErrorOfType } from "fehler"
+
+const user = await getActiveUser(id).then(ignoreErrorOfType(UserNotFoundError))
+// User | UserBlockedError | undefined
+```
+
 > [!WARNING]
 > Check the result even when a function returns nothing on success.
 > TypeScript does not report an ignored result, so its error is silently lost.
@@ -418,11 +436,20 @@ Your editor offers to replace the string with the class name.
 
 ### Ignore an error on purpose
 
-Put `void` before a call, or before its `await`, when its error does not matter:
+When the errors of a call do not matter, ignore them with [`ignoreError`](#return-expected-errors):
 
 ```ts
-void (await recordVisit(page))
+await recordVisit(page).then(ignoreError)
 ```
+
+To ignore only some errors, use `ignoreErrorOfType`.
+The rule still reports any other error, such as one that `createAccount` starts to return later:
+
+```ts
+await createAccount(data).then(ignoreErrorOfType(AccountExistsError))
+```
+
+The rule also accepts `void` before a call, such as `void recordVisit(page)` when you do not wait for the result.
 
 ## Acknowledgments
 
