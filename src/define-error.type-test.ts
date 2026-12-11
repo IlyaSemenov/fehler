@@ -77,7 +77,7 @@ describe("defineError", () => {
     new UserNotFoundError(42)
   })
 
-  test("makes the data optional when it accepts undefined", () => {
+  test("makes the data optional for an optional parameter", () => {
     class ImportError extends defineError(
       "ImportError",
       (file?: string) => `Import${file ? ` of ${file}` : ""} failed.`,
@@ -90,6 +90,25 @@ describe("defineError", () => {
     ) {}
     new RetryError()
     expectTypeOf(new RetryError(2).data).toEqualTypeOf<number | undefined>()
+  })
+
+  test("requires the data for a required parameter that accepts undefined", () => {
+    class ImportError extends defineError(
+      "ImportError",
+      (file: string | undefined) => `Import${file ? ` of ${file}` : ""} failed.`,
+    ) {}
+    new ImportError(undefined)
+    new ImportError(undefined, { cause: new Error() })
+    expectTypeOf(new ImportError("a.csv").data).toEqualTypeOf<string | undefined>()
+    // @ts-expect-error The data is required.
+    new ImportError()
+    class FailedError extends defineError(
+      "FailedError",
+      (reason: unknown) => `Failed: ${String(reason)}.`,
+    ) {}
+    new FailedError(undefined)
+    // @ts-expect-error The data is required.
+    new FailedError()
   })
 
   test("gives a class that fits the types of any error class and infers its error", () => {

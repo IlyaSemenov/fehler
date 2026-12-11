@@ -42,7 +42,7 @@ void response
 
 const status: 403 = new ForbiddenError().status
 const id: number = new UserNotFoundError(1).data
-const base: DataErrorClass<"RetryError", number | undefined> = RetryErrorBase
+const base: DataErrorClass<"RetryError", [attempt?: number]> = RetryErrorBase
 const blocked: UserBlockedError = new UserBlockedError(undefined, { cause: new Error() })
 const rejected: OrderRejectedError = new OrderRejectedError("Rejected.", { cause: new Error() })
 const rejectedByOptions: OrderRejectedError = new OrderRejectedError({ message: "Rejected." })

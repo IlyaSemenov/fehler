@@ -1,7 +1,6 @@
 export {
   defineError,
   type DataError,
-  type DataErrorArgs,
   type DataErrorClass,
   type DefinedErrorOptions,
   type NamedError,
