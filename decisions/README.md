@@ -26,10 +26,11 @@ Trade-offs between designs of fehler: what each decision chose, the alternatives
 - [Handlers typed by their results](matching/handler-types.md): a type argument of the result of each name, rather than of the handlers object, which loses the types of their parameters or accepts handlers of other names.
 - [`findCauseBy` beside `findCause`](matching/find-cause-by.md): a function of its own that finds a cause by a predicate, rather than a predicate or an error name as the second argument of `findCause`, or a helper for cancellation.
 
-## Catching exceptions
+## Catching and throwing exceptions
 
 - [`trySync` with a required `onThrow`](exceptions/try-sync.md): the caller chooses which exception becomes which expected error, rather than a default wrapper, a filter by class, or no function at all; and no `tryAsync`, since `.catch` does the same for a promise.
 - [`isError` by `Error.isError` or `instanceof Error`](exceptions/is-error.md): either check recognizes an error, rather than `instanceof Error` alone, or `Error.isError` alone where the runtime has it, which misses a `DOMException` in Bun.
+- [`throwIfError` for an error that the caller cannot handle](exceptions/throw-if-error.md): one expression that returns the value or throws the error unchanged, rather than a check by the caller, an error that wraps it, or a function that also takes a promise; and not named `orThrow` or `unwrap`.
 
 ## Linting
 

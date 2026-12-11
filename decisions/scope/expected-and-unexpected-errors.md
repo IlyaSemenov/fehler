@@ -22,5 +22,5 @@ The alternatives:
   But a caller rarely recovers from an unexpected error, so every return type would carry errors that callers only pass on, and an exception caught as a value stops propagating to the code that reports it.
 - A `Result` wrapper, as `neverthrow` returns, would keep values and errors apart even when a value is itself an `Error`.
   But a plain union with `instanceof` already narrows, while with a wrapper the producer must build a success or an error variant and the consumer must extract the value when it needs it.
-- Combinators over the union, such as `map`, `andThen`, and `unwrap` of `errore`, which work on `T | Error` without a wrapper, would chain operations without a check between them.
+- Combinators over the union, such as `map` and `andThen` of `errore`, which work on `T | Error` without a wrapper, would chain operations without a check between them.
   But they add operations to the API beside `if` and `instanceof`, which do the same.

@@ -4,6 +4,7 @@ import {
   type InferError,
   type InferValue,
   matchError,
+  throwIfError,
   trySync,
 } from "fehler"
 
@@ -37,6 +38,10 @@ export function toResponse(error: ActiveUserError) {
     UserNotFoundError: e => ({ status: 404 as const, id: e.data }),
     UserBlockedError: () => ({ status: 403 as const }),
   })
+}
+
+export function loadActiveUser(id: number) {
+  return Promise.resolve(getActiveUser(id)).then(throwIfError)
 }
 
 export function parseUrl(input: string) {

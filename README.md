@@ -193,16 +193,18 @@ if (user instanceof Error) {
 console.log(user.email)
 ```
 
-When the caller cannot handle an expected error, throw it:
+To also recognize errors created in another realm, such as an iframe or a `node:vm` context, check `isError(user)` instead of `user instanceof Error`; it does so where the runtime has `Error.isError`.
+
+When the caller cannot handle an expected error, throw it with `throwIfError`:
 
 ```ts
-const user = await getActiveUser(session.userId)
-if (user instanceof Error) {
-  throw user
-}
+import { throwIfError } from "fehler"
+
+const user = await getActiveUser(session.userId).then(throwIfError)
+console.log(user.email)
 ```
 
-To also recognize errors created in another realm, such as an iframe or a `node:vm` context, check `isError(user)` instead of `user instanceof Error`; it does so where the runtime has `Error.isError`.
+Call it directly on a result that is not a promise, such as `throwIfError(parseAge(input))`.
 
 To reuse the value or the errors of a result in other types, such as the return type of a function that passes the errors on, use `InferValue` and `InferError`:
 
@@ -212,8 +214,6 @@ type Result = Awaited<ReturnType<typeof getActiveUser>>
 type ActiveUser = InferValue<Result> // User
 type ActiveUserError = InferError<Result> // UserNotFoundError | UserBlockedError
 ```
-
-These helpers rely on TypeScript's structural `Error` type, so objects with string-valued `name` and `message` properties are also treated as errors.
 
 ## Handle each error
 
