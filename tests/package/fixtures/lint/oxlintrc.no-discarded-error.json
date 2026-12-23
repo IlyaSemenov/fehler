@@ -1,4 +1,0 @@
-{
-  "jsPlugins": ["fehler/eslint"],
-  "rules": { "fehler/no-discarded-error": "warn" }
-}

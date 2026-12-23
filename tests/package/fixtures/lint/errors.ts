@@ -1,4 +1,4 @@
-// Code of both JavaScript and TypeScript, which ESLint parses without a TypeScript parser and Oxlint parses as TypeScript.
+// ESLint parses this file as JavaScript without a TypeScript parser.
 
 import { defineError } from "fehler"
 import * as fehler from "fehler"

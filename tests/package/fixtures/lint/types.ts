@@ -1,4 +1,5 @@
-// TypeScript code, which only Oxlint parses, where a local type does not shadow the imported function.
+// Oxlint parses TypeScript by default.
+// The local type named `defineError` does not shadow the imported function.
 
 import { defineError } from "fehler"
 
