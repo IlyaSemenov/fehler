@@ -10,6 +10,7 @@ let consumer: Consumer
 beforeAll(async () => {
   consumer = await createConsumer({
     fixtures: join(import.meta.dirname, "fixtures"),
+    copies: ["library-copy"],
   })
 }, 60_000)
 
@@ -40,6 +41,7 @@ test.each(["node", "bun"])(
       stack: "ForbiddenError: Access denied.",
       status: 403,
       retry: "Attempt 1 failed.",
+      copy: true,
     })
   },
   60_000,

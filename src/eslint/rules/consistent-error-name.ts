@@ -1,12 +1,13 @@
 import type { Rule, Scope } from "eslint"
-import type { Class, Expression, Identifier, ImportSpecifier, Super } from "estree"
+import type { CallExpression, Class, Expression, Identifier, ImportSpecifier, Super } from "estree"
 
-/** Lint rule that reports an error name passed to `defineError` that differs from the name of the class extending it. */
+/** Lint rule that reports an error name passed to `defineError` or `defineBrandedError` that differs from the name of the class extending it. */
 export const consistentErrorName = {
   meta: {
     type: "problem",
     docs: {
-      description: "Require the error name passed to `defineError` to match the class name.",
+      description:
+        "Require the error name passed to `defineError` or `defineBrandedError` to match the class name.",
       url: "https://github.com/IlyaSemenov/fehler#linting",
     },
     // A suggestion rather than an autofix, since the replacement changes the runtime `error.name`: contributing/decisions/linting/suggestion-rather-than-autofix.md
@@ -24,12 +25,11 @@ export const consistentErrorName = {
       if (!id || superClass?.type !== "CallExpression") {
         return
       }
-      const [nameArgument] = superClass.arguments
+      const nameArgument = findNameArgument(superClass, context.sourceCode.getScope(superClass))
       if (
         nameArgument?.type !== "Literal" ||
         typeof nameArgument.value !== "string" ||
-        nameArgument.value === id.name ||
-        !isDefineError(superClass.callee, context.sourceCode.getScope(superClass))
+        nameArgument.value === id.name
       ) {
         return
       }
@@ -54,19 +54,37 @@ export const consistentErrorName = {
   },
 } satisfies Rule.RuleModule
 
-/** Whether a callee is `defineError` of fehler, imported by name, possibly renamed, or read from a namespace import. */
-function isDefineError(callee: Expression | Super, scope: Scope.Scope): boolean {
+/** Argument with the error name in a call of `defineError` or `defineBrandedError`, also when the call is passed to `brandErrorClass`, or `undefined` for another call. */
+function findNameArgument(
+  { callee, arguments: args }: CallExpression,
+  scope: Scope.Scope,
+): CallExpression["arguments"][number] | undefined {
+  if (isFehlerExport(callee, "defineError", scope)) {
+    return args[0]
+  }
+  if (isFehlerExport(callee, "defineBrandedError", scope)) {
+    return args[1]
+  }
+  return args[0]?.type === "CallExpression" && isFehlerExport(callee, "brandErrorClass", scope)
+    ? findNameArgument(args[0], scope)
+    : undefined
+}
+
+/** Whether a callee is the export of fehler with the given name, imported by name, possibly renamed, or read from a namespace import. */
+function isFehlerExport(
+  callee: Expression | Super,
+  exportName: string,
+  scope: Scope.Scope,
+): boolean {
   if (callee.type === "Identifier") {
     const specifier = findImportSpecifier(scope, callee)
-    return (
-      specifier?.type === "ImportSpecifier" && getExportName(specifier.imported) === "defineError"
-    )
+    return specifier?.type === "ImportSpecifier" && getExportName(specifier.imported) === exportName
   }
   if (
     callee.type === "MemberExpression" &&
     !callee.computed &&
     callee.property.type === "Identifier" &&
-    callee.property.name === "defineError" &&
+    callee.property.name === exportName &&
     callee.object.type === "Identifier"
   ) {
     return findImportSpecifier(scope, callee.object)?.type === "ImportNamespaceSpecifier"

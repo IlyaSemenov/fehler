@@ -3,7 +3,9 @@
 import { type DataErrorClass, matchError } from "fehler"
 
 import {
+  BatchError,
   ForbiddenError,
+  JobNotFoundError,
   OrderRejectedError,
   RetryErrorBase,
   UserBlockedError,
@@ -51,6 +53,10 @@ const blocked: UserBlockedError = new UserBlockedError(undefined, { cause: new E
 const rejected: OrderRejectedError = new OrderRejectedError("Rejected.", { cause: new Error() })
 const rejectedByOptions: OrderRejectedError = new OrderRejectedError({ message: "Rejected." })
 void [status, id, base, blocked, rejected, rejectedByOptions]
+
+const batch: AggregateError = new BatchError([new Error()], "Batch failed.")
+const jobId: number = new JobNotFoundError(1).data
+void [batch, jobId]
 
 const errorClasses: (abstract new (...args: never[]) => Error)[] = [
   UserBlockedError,

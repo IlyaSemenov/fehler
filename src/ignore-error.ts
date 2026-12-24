@@ -1,3 +1,4 @@
+import type { ErrorClass } from "./error-class"
 import type { NamedErrorsOnly } from "./error-name"
 import type { InferValue } from "./infer"
 import { isError } from "./is-error"
@@ -59,5 +60,3 @@ type MissingError<T, E> = E extends unknown
   : never
 
 type ErrorClasses = [ErrorClass, ...ErrorClass[]]
-
-type ErrorClass = abstract new (...args: never) => Error

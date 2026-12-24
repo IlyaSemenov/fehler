@@ -38,6 +38,7 @@ Not every failure should be an exception:
 The same error can be expected by one caller and unexpected by another, which then throws it.
 
 A library can return such errors from its public API without making its users adopt fehler: they narrow the result with `instanceof`, as for any error.
+To make this check reliable, [brand the errors of a library](#brand-the-errors-of-a-library).
 
 ## Install
 
@@ -201,6 +202,47 @@ JSON.stringify({ name: error.name, message: error.message, userId: error.data })
 
 As with native errors, `JSON.stringify(error)` omits `name`, `message`, `stack`, and `cause`, but includes enumerable own properties, such as `data` and fields like `status`.
 To serialize every error of a class in one way, define a `toJSON` method in the class body.
+
+### Brand the errors of a library
+
+When you publish a library whose users check its errors with `instanceof`, define them with `defineBrandedError`, which takes the name of your package before the arguments of `defineError`:
+
+```ts
+import { defineBrandedError } from "fehler"
+
+export class JobNotFoundError extends defineBrandedError(
+  "my-queue",
+  "JobNotFoundError",
+  (id: number) => `Job ${id} not found.`,
+) {}
+```
+
+An application and one of its dependencies may load separate copies of your library, even of the same version.
+Each copy has its own `JobNotFoundError`, and without the brand, `error instanceof JobNotFoundError` is `false` for an error that the other copy created.
+
+To brand a class that `defineError` does not define, such as one that extends `AggregateError` or another branded class, extend the result of `brandErrorClass`.
+Pass the base class and a key that combines the package name and the error name:
+
+```ts
+import { brandErrorClass } from "fehler"
+
+export class RetryError extends brandErrorClass(Error, "my-queue.RetryError") {
+  readonly delay: number
+
+  constructor(message: string, options: ErrorOptions & { delay: number }) {
+    super(message, options)
+    this.delay = options.delay
+  }
+}
+
+export class BatchError extends brandErrorClass(AggregateError, "my-queue.BatchError") {}
+```
+
+- Do not change the package name, the error name, or the key that you pass between versions: copies of different versions recognize the errors of each other by them.
+- Extend the result of each call with one class, and do not use the result as an error class itself: `instanceof` does not tell apart the errors of classes that share a call.
+- Brand a subclass of a branded class with a key of its own.
+  Without one, `instanceof` of the subclass recognizes only the errors of its own copy.
+- Keep the fields of the errors compatible between versions: the other copy may have another version of your library, whose errors lack the members that you add later.
 
 ## Return expected errors
 
@@ -433,6 +475,7 @@ To find ignored errors in a project that uses Oxlint, also run ESLint with `no-d
 
 Your editor offers to replace the string with the class name.
 `--fix` does not apply it: the replacement changes the runtime `error.name`, and code that matches the old name stops working.
+For [`defineBrandedError`](#brand-the-errors-of-a-library), renaming the error also changes its brand, so `instanceof` stops recognizing errors created under the old name.
 
 ### Ignore an error on purpose
 

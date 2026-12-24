@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import { runInNewContext } from "node:vm"
 
+import { brandErrorClass } from "./brand-error-class"
 import { defineError } from "./define-error"
 import { findCause, findCauseBy } from "./find-cause"
 
@@ -12,6 +13,13 @@ describe("findCause", () => {
     const emailTaken = new SocialEmailTakenError()
     const error = new Error("Signup failed.", { cause: emailTaken })
     expect(findCause(error, EmailTakenError)).toBe(emailTaken)
+  })
+
+  test("returns an error of another copy of a branded class", () => {
+    class RetryError extends brandErrorClass(Error, "find-cause.RetryError") {}
+    class RetryErrorCopy extends brandErrorClass(Error, "find-cause.RetryError") {}
+    const retry = new RetryErrorCopy("Too many requests.")
+    expect(findCause(new Error("Job failed.", { cause: retry }), RetryError)).toBe(retry)
   })
 
   test("accepts the native Error class", () => {

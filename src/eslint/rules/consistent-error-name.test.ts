@@ -58,6 +58,22 @@ const valid = [
     code: 'import defineError from "fehler"\nclass NotFoundError extends defineError("UserNotFoundError") {}',
   },
   {
+    name: "matching name of defineBrandedError",
+    code: 'import { defineBrandedError } from "fehler"\nclass NotFoundError extends defineBrandedError("my-lib", "NotFoundError") {}',
+  },
+  {
+    name: "matching name of a branded class",
+    code: 'import { brandErrorClass, defineError } from "fehler"\nclass NotFoundError extends brandErrorClass(defineError("NotFoundError"), "my-lib.NotFoundError") {}',
+  },
+  {
+    name: "brand key of a class that defineError does not define",
+    code: 'import { brandErrorClass } from "fehler"\nclass NotFoundError extends brandErrorClass(Error, "UserNotFoundError") {}',
+  },
+  {
+    name: "defineError passed to a function of another module",
+    code: 'import { defineError } from "fehler"\nimport { brandErrorClass } from "./errors"\nclass NotFoundError extends brandErrorClass(defineError("UserNotFoundError"), "my-lib.NotFoundError") {}',
+  },
+  {
     name: "class without a call in its extends clause",
     code: "class NotFoundError extends Error {}",
   },
@@ -96,6 +112,22 @@ const invalid = [
       'import * as fehler from "fehler"\nclass NotFoundError extends fehler.defineError("NotFoundError") {}',
     line: 2,
     column: 48,
+  },
+  {
+    name: "name after the package name in defineBrandedError",
+    code: 'import { defineBrandedError } from "fehler"\nclass NotFoundError extends defineBrandedError("my-lib", "UserNotFoundError") {}',
+    output:
+      'import { defineBrandedError } from "fehler"\nclass NotFoundError extends defineBrandedError("my-lib", "NotFoundError") {}',
+    line: 2,
+    column: 58,
+  },
+  {
+    name: "branded class",
+    code: 'import { brandErrorClass, defineError } from "fehler"\nclass NotFoundError extends brandErrorClass(defineError("UserNotFoundError"), "my-lib.NotFoundError") {}',
+    output:
+      'import { brandErrorClass, defineError } from "fehler"\nclass NotFoundError extends brandErrorClass(defineError("NotFoundError"), "my-lib.NotFoundError") {}',
+    line: 2,
+    column: 57,
   },
   {
     name: "named class expression with a message, in single quotes",

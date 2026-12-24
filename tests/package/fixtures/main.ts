@@ -1,6 +1,13 @@
 import { isError } from "fehler"
 
-import { ForbiddenError, InvalidUrlError, RetryErrorBase, UserBlockedError } from "./errors.ts"
+import {
+  BatchError,
+  ForbiddenError,
+  InvalidUrlError,
+  RetryErrorBase,
+  UserBlockedError,
+} from "./errors.ts"
+import { BatchError as BatchErrorCopy } from "./library-copy/errors.ts"
 import {
   findAbort,
   findDomException,
@@ -29,5 +36,6 @@ console.log(
     stack: new ForbiddenError().stack?.split("\n")[0],
     status: new ForbiddenError().status,
     retry: new RetryErrorBase().message,
+    copy: new BatchErrorCopy([]) instanceof BatchError,
   }),
 )

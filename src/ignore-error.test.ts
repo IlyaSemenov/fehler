@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import { runInNewContext } from "node:vm"
 
+import { brandErrorClass } from "./brand-error-class"
 import { defineError } from "./define-error"
 import { ignoreError, ignoreErrorOfType } from "./ignore-error"
 import { throwIfError } from "./throw-if-error"
@@ -48,6 +49,14 @@ describe("ignoreErrorOfType", () => {
   test("replaces an error of a subclass with undefined", () => {
     class DeletedUserError extends UserNotFoundError {}
     expect(ignoreErrorOfType(UserNotFoundError)(new DeletedUserError(1) as Result)).toBeUndefined()
+  })
+
+  test("replaces an error of another copy of a branded class with undefined", () => {
+    const createClass = () =>
+      class extends brandErrorClass(defineError("RetryError", "Retry."), "ignore.RetryError") {}
+    const RetryError = createClass()
+    const RetryErrorCopy = createClass()
+    expect(ignoreErrorOfType(RetryError)(new RetryErrorCopy())).toBeUndefined()
   })
 
   test("replaces an error of any of several classes with undefined", () => {

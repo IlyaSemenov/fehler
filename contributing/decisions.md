@@ -15,6 +15,7 @@
 - [Constructor overloads with a union signature last](decisions/errors/constructor-overloads.md): each form of the arguments of a class without data as an overload, and both as the last signature, rather than the union signature alone, which does not fit `abstract new (...args: never[]) => Error`, or the overloads alone, which lose a form in `ConstructorParameters`.
 - [A required message for a class without a default one](decisions/errors/required-message.md): the message is required at construction, and `""` declares an empty default, rather than defaulting to an empty string or the error name, using a marker in `defineError`, or a message function that returns its parameter.
 - [The name on the instance](decisions/errors/name-on-the-instance.md): an own property that is not enumerable, rather than a property of the prototype, so that Bun starts the stack with it.
+- [Brands for the errors of a library](decisions/errors/brands-of-library-errors.md): `brandErrorClass` for any error class and `defineBrandedError` for a class of `defineError`, rather than one of them alone, an option of `defineError`, a key of the error name alone, or predicates instead of `instanceof`.
 - [No fingerprint](decisions/errors/no-fingerprint.md): the name already groups errors, rather than a `fingerprint` of the name or of the name and a message template.
 - [No `toJSON`](decisions/errors/no-to-json.md): errors serialize to JSON as native errors do, so that each application chooses which properties to send.
 
