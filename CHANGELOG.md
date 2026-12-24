@@ -1,5 +1,16 @@
 # fehler
 
+## 2.4.0
+
+### Minor Changes
+
+- 73c54df: Add `defineBrandedError` and `brandErrorClass` so that `instanceof` recognizes errors created by another copy of the same library.
+
+### Patch Changes
+
+- a691dca: When a handler passed to `matchError` has a wrong name, the type error lists the allowed names.
+- a8bf78f: Fix the type error for a message function of two parameters, which asked to annotate its parameter instead of telling that it must take exactly one.
+
 ## 2.3.0
 
 ### Minor Changes
