@@ -1,7 +1,7 @@
 import { describe, expectTypeOf, test } from "bun:test"
 
 import { defineError } from "./define-error"
-import { matchError } from "./match-error"
+import { type ErrorHandlers, matchError } from "./match-error"
 
 class NotFoundError extends defineError("NotFoundError", (id: string) => `${id} not found.`) {}
 class ForbiddenError extends defineError("ForbiddenError", "Forbidden.") {}
@@ -53,6 +53,13 @@ describe("matchError", () => {
       // @ts-expect-error The union has no such error.
       ConflictError: () => 409,
     })
+  })
+
+  test("lists the allowed names when a handler has another name", () => {
+    type Handlers = ErrorHandlers<typeof named, { ConflictError: number }>
+    expectTypeOf<Handlers["ConflictError"]>().toEqualTypeOf<{
+      "Use the name of an error of the union": "NotFoundError" | "ForbiddenError"
+    }>()
   })
 
   test("rejects errors without a literal name", () => {

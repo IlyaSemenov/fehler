@@ -4,10 +4,12 @@ import type { ErrorName, ErrorOfName, NamedErrorsOnly } from "./error-name"
 /**
  * Handlers of {@link matchError}: a function for each error name of the union, which returns the result of that name in `R`.
  *
- * A handler of a name that the union does not have is `never`, which rejects it.
+ * A handler with any other name is a type error that lists the allowed names.
  */
 export type ErrorHandlers<E extends Error, R> = {
-  [Name in keyof R]: Name extends ErrorName<E> ? (error: ErrorOfName<E, Name>) => R[Name] : never
+  [Name in keyof R]: Name extends ErrorName<E>
+    ? (error: ErrorOfName<E, Name>) => R[Name]
+    : { "Use the name of an error of the union": ErrorName<E> }
 }
 
 /**
@@ -23,14 +25,11 @@ export function matchError<E extends Error, R extends { [Name in ErrorName<E>]: 
   handlers: ErrorHandlers<E, R>,
 ): R[keyof R]
 
-export function matchError(
-  error: Error,
-  handlers: Record<string, (error: Error) => unknown>,
-): unknown {
+export function matchError(error: Error, handlers: Record<string, unknown>): unknown {
   // An own property check keeps inherited members, such as `toString`, from passing for handlers.
   // An error without a handler is thrown rather than given to a fallback: contributing/decisions/matching/named-errors-only.md
   if (!Object.hasOwn(handlers, error.name)) {
     throw error
   }
-  return handlers[error.name]!(error)
+  return (handlers[error.name] as (error: Error) => unknown)(error)
 }

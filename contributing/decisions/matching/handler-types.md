@@ -4,7 +4,9 @@
 
 ```ts
 type ErrorHandlers<E extends Error, R> = {
-  [Name in keyof R]: Name extends ErrorName<E> ? (error: ErrorOfName<E, Name>) => R[Name] : never
+  [Name in keyof R]: Name extends ErrorName<E>
+    ? (error: ErrorOfName<E, Name>) => R[Name]
+    : { "Use the name of an error of the union": ErrorName<E> }
 }
 
 function matchError<E extends Error, R extends { [Name in ErrorName<E>]: unknown }>(
@@ -13,7 +15,7 @@ function matchError<E extends Error, R extends { [Name in ErrorName<E>]: unknown
 ): R[keyof R]
 ```
 
-TypeScript infers `R` from the object literal in reverse, so each handler gets the type of its error, the constraint of `R` requires a handler of every name, a handler of another name is `never`, and the result is the union of the results.
+TypeScript infers `R` from the object literal in reverse, so each handler gets the type of its error, the constraint of `R` requires a handler of every name, a handler with any other name is a type error that lists the allowed names, and the result is the union of the results.
 `ErrorOfName` picks the errors whose `name` includes the name, rather than `Extract<E, { readonly name: Name }>`, so that the handler of each name of a class whose name is a union of literals, such as one defined with a name of the type `"BadRequestError" | "ConflictError"`, gets that class rather than `never`.
 
 The alternatives:
