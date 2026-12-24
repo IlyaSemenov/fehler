@@ -9,6 +9,7 @@ import { isError } from "./is-error"
  * For a promise, use `promise.then(ignoreError)`.
  */
 export function ignoreError<T>(result: T & IgnorableResult<T, Error>): InferValue<T> | undefined {
+  // A function apart from `ignoreErrorOfType`: contributing/decisions/exceptions/ignore-error.md
   // TypeScript cannot narrow the generic result to `InferValue<T>` after the `isError` check.
   return isError(result) ? undefined : (result as InferValue<T>)
 }
@@ -24,7 +25,7 @@ export function ignoreError<T>(result: T & IgnorableResult<T, Error>): InferValu
  *
  * Each class must have a literal error name, as the classes that `defineError` returns, and the result must be able to contain an error of each.
  */
-// `TypeError` and `RangeError` are structurally identical, so ignoring one would also drop the other from the type of the result.
+// `TypeError` and `RangeError` are structurally identical, so ignoring one would also drop the other from the type of the result: contributing/decisions/exceptions/ignore-error.md
 export function ignoreErrorOfType<Classes extends ErrorClasses>(
   ...classes: Classes & NamedErrorsOnly<InstanceType<Classes[number]>>
 ): <T>(

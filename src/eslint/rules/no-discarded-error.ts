@@ -3,6 +3,7 @@ import type { AwaitExpression, CallExpression, Expression, Function, Node } from
 // The types of the minimum TypeScript version that the package supports, since the rule runs with the version of the user.
 import type ts from "typescript-5"
 
+// What the rule reports and accepts, and why it needs types: contributing/decisions/linting/discarded-error-rule.md
 /** Lint rule that reports a call, an awaited value, or a callback whose result may be an error and is ignored. */
 export const noDiscardedError = {
   meta: {

@@ -1,5 +1,6 @@
 import type { ErrorName, ErrorOfName, NamedErrorsOnly } from "./error-name"
 
+// Typed by the results of the handlers, so that TypeScript infers the types of their parameters: contributing/decisions/matching/handler-types.md
 /**
  * Handlers of {@link matchError}: a function for each error name of the union, which returns the result of that name in `R`.
  *
@@ -27,6 +28,7 @@ export function matchError(
   handlers: Record<string, (error: Error) => unknown>,
 ): unknown {
   // An own property check keeps inherited members, such as `toString`, from passing for handlers.
+  // An error without a handler is thrown rather than given to a fallback: contributing/decisions/matching/named-errors-only.md
   if (!Object.hasOwn(handlers, error.name)) {
     throw error
   }

@@ -8,6 +8,7 @@ import { isError } from "./is-error"
  * For a promise, use `promise.then(throwIfError)`.
  */
 export function throwIfError<T>(result: Exclude<T, PromiseLike<unknown>>): InferValue<T> {
+  // Throws the error itself rather than a wrapper, so that code recognizes it by its class: contributing/decisions/exceptions/throw-if-error.md
   if (isError(result)) {
     throw result
   }

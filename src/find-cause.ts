@@ -33,6 +33,7 @@ export function findCauseBy(
   value: unknown,
   predicate: (error: Error) => boolean,
 ): Error | undefined {
+  // A function of its own, since `findCause` could not tell a predicate from a class: contributing/decisions/matching/find-cause-by.md
   const seen = new Set<Error>()
   let current = value
   while (isError(current) && !seen.has(current)) {

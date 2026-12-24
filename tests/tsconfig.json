@@ -1,6 +1,7 @@
 {
   "extends": "../tsconfig",
   "compilerOptions": {
+    // The tests run on the sources, without a build: contributing/decisions/testing/package-tests-on-sources.md
     "paths": {
       "fehler": ["../src"]
     }

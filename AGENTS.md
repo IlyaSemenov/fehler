@@ -19,7 +19,7 @@ Before starting a task, find the documents that cover it in the [project documen
 
 ## Design
 
-- Serve expected errors, which are outcomes of business logic that the caller must handle and are returned as values.
+- Serve expected errors, which are outcomes of business logic that the caller must handle and are returned as values; [a decision](contributing/decisions/scope/expected-and-unexpected-errors.md) weighs the alternatives.
   Leave unexpected errors thrown: do not add API that turns an exception into a value on its own or treats a native error as an expected one; an API that catches exceptions leaves it to the caller to choose which expected error to return and which exception to rethrow.
 - With every change, look for refactorings that reduce the complexity of the code it touches, such as duplicated logic or a concept spread over several modules.
   Make those that ease the change, and propose the others in the final report, listed apart from its fixes.

@@ -9,7 +9,7 @@ export const consistentErrorName = {
       description: "Require the error name passed to `defineError` to match the class name.",
       url: "https://github.com/IlyaSemenov/fehler#linting",
     },
-    // A suggestion rather than an autofix, since the replacement changes the runtime `error.name`.
+    // A suggestion rather than an autofix, since the replacement changes the runtime `error.name`: contributing/decisions/linting/suggestion-rather-than-autofix.md
     hasSuggestions: true,
     messages: {
       mismatch: 'Error name "{{name}}" differs from class name "{{className}}".',

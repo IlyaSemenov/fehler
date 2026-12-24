@@ -12,6 +12,7 @@ export function trySync<T, E extends Error = never>(
   fn: () => T & SyncResult<T>,
   onThrow: (thrown: unknown) => E & NamedErrorsOnly<E>,
 ): T | E {
+  // `onThrow` has no default, which would turn bugs into values: contributing/decisions/exceptions/try-sync.md
   try {
     return fn()
   } catch (thrown) {

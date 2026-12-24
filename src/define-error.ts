@@ -4,6 +4,7 @@ export interface DefinedErrorOptions extends ErrorOptions {
   message?: string
 }
 
+// The native `name` rather than a tag of its own: contributing/decisions/errors/literal-name.md
 /** Error whose `name` has a literal type, which discriminates it in a union of errors. */
 export type NamedError<Name extends string> = Error & { readonly name: Name }
 
@@ -13,7 +14,7 @@ export type DataError<Name extends string, Data> = NamedError<Name> & {
   readonly data: Data
 }
 
-// Each form is an overload, so that a class is assignable to `abstract new (...args: never[]) => Error`, and the last signature takes either, so that `ConstructorParameters` gives both; its options accept `undefined`, as the overloads do under `exactOptionalPropertyTypes`.
+// Each form is an overload, so that a class is assignable to `abstract new (...args: never[]) => Error`, and the last signature takes either, so that `ConstructorParameters` gives both; its options accept `undefined`, as the overloads do under `exactOptionalPropertyTypes`: contributing/decisions/errors/constructor-overloads.md
 
 /** Class of named errors without data, returned by {@link defineError} for a static message. */
 export interface NamedErrorClass<Name extends string> {
@@ -26,6 +27,7 @@ export interface NamedErrorClass<Name extends string> {
   ): NamedError<Name>
 }
 
+// contributing/decisions/errors/required-message.md
 /** Class of named errors without data whose constructor requires a message, returned by {@link defineError} without a default message or with one that may be `undefined`. */
 export interface RequiredMessageErrorClass<Name extends string> {
   new (message: string, options?: ErrorOptions): NamedError<Name>
@@ -45,6 +47,7 @@ export interface DataErrorClass<Name extends string, Params extends [data?: unkn
   ): DataError<Name, Params[0]>
 }
 
+// contributing/decisions/errors/message-function-of-one-parameter.md
 /**
  * Type that a message function of exactly one parameter of a known type, possibly optional, satisfies, and that rejects other functions with a type error.
  *
@@ -121,10 +124,13 @@ export function defineError(
   name: string,
   message?: string | ((data: unknown) => string),
 ): NamedErrorClass<string> | RequiredMessageErrorClass<string> | DataErrorClass<string, [unknown]> {
+  // A class to extend, whose message a function builds from the data: contributing/decisions/errors/base-class-to-extend.md, contributing/decisions/errors/message-function.md
+  // It has neither `fingerprint` nor `toJSON`: contributing/decisions/errors/no-fingerprint.md, contributing/decisions/errors/no-to-json.md
   const DefinedError = class extends Error {
     declare readonly data: unknown
 
     constructor(...args: unknown[]) {
+      // The definition decides what the arguments mean: contributing/decisions/errors/constructor-arguments.md
       const [data, ownMessage, options] = (
         typeof message === "function"
           ? // The data is never inspected, so that data of any shape cannot be taken for the options.
@@ -137,9 +143,10 @@ export function defineError(
       // The options go to Error as they are, so that a missing cause stays missing as in a native error.
       super(ownMessage ?? (typeof message === "function" ? message(data) : message), options)
       // An own property, unlike one of the prototype, starts the stack of a subclass instance with the name in Bun.
-      // It is not enumerable, as the name of a native error.
+      // It is not enumerable, as the name of a native error: contributing/decisions/errors/name-on-the-instance.md
       Object.defineProperty(this, "name", { value: name, writable: true, configurable: true })
       if (typeof message === "function") {
+        // One property, so that the data cannot clash with the members of `Error`: contributing/decisions/errors/data-property.md
         this.data = data
       }
     }
