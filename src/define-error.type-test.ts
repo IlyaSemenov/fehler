@@ -167,6 +167,26 @@ describe("defineError", () => {
     defineError("FailedError", reason => String(reason))
   })
 
+  test("tells the reason for rejecting a message function in its type error", () => {
+    // The type of the parameter that takes the message function, which the type error shows.
+    type Arity = { "The message function must take exactly one parameter": never }
+    type NoParameters = () => string
+    type TwoParameters = (min: number, max: number) => string
+    expectTypeOf<Parameters<typeof defineError<"FailedError", NoParameters>>[1]>().toEqualTypeOf<
+      NoParameters & Arity
+    >()
+    expectTypeOf<Parameters<typeof defineError<"RangeError", TwoParameters>>[1]>().toEqualTypeOf<
+      TwoParameters & Arity
+    >()
+    // TypeScript checks the constraint in place of a function with unannotated parameters or another result than a string.
+    type Constraint = (...args: never[]) => string
+    expectTypeOf<Parameters<typeof defineError<"FailedError", Constraint>>[1]>().toEqualTypeOf<
+      Constraint & {
+        "The message function must take one annotated parameter and return a string": never
+      }
+    >()
+  })
+
   test("distinguishes errors of the same shape by name", () => {
     class AError extends defineError("AError", "") {}
     class BError extends defineError("BError", "") {}

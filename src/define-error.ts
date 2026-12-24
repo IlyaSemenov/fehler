@@ -41,7 +41,7 @@ export interface RequiredMessageErrorClass<Name extends string> {
 
 // The options accept `undefined`, as optional parameters do, so that a tuple of the arguments may hold it under `exactOptionalPropertyTypes`.
 /** Class of named errors with data, returned by {@link defineError} for a message function with the parameters `Params`. */
-export interface DataErrorClass<Name extends string, Params extends [data?: unknown]> {
+export interface DataErrorClass<Name extends string, Params extends unknown[]> {
   new (
     ...args: [...data: Params, options?: DefinedErrorOptions | undefined]
   ): DataError<Name, Params[0]>
@@ -55,15 +55,15 @@ export interface DataErrorClass<Name extends string, Params extends [data?: unkn
  * It also rejects a parameter of the type `never`, which an unannotated parameter of a function written in the call, such as `(x) => String(x)`, gets.
  * For a function written in the call with a default parameter, annotate the parameter as well, such as `(attempt: number = 1) => String(attempt)`.
  */
-export type ValidMessageFunction<Message extends (data: never) => string> = [
-  Parameters<Message>["length"],
-] extends [0 | 1]
-  ? [Parameters<Message>["length"]] extends [0]
+export type ValidMessageFunction<Message extends (...args: never[]) => string> =
+  Parameters<Message> extends []
     ? { "The message function must take exactly one parameter": never }
-    : [Parameters<Message>[0]] extends [never]
-      ? { "Annotate the parameter of the message function": never }
-      : unknown
-  : { "The message function must take exactly one parameter": never }
+    : // TypeScript checks the constraint `(...args: never[]) => string` itself in place of an argument that does not fit it or has unannotated parameters, so the reason names every requirement.
+      [Parameters<Message>[number]] extends [never]
+      ? { "The message function must take one annotated parameter and return a string": never }
+      : [Parameters<Message>["length"]] extends [0 | 1]
+        ? unknown
+        : { "The message function must take exactly one parameter": never }
 
 /**
  * Defines a base class of errors with the given `name` and default message.
@@ -115,7 +115,7 @@ export function defineError<Name extends string>(
  *
  * The data may be omitted only when the parameter of the message function is optional.
  */
-export function defineError<Name extends string, Message extends (data: never) => string>(
+export function defineError<Name extends string, Message extends (...args: never[]) => string>(
   name: Name,
   message: Message & ValidMessageFunction<Message>,
 ): DataErrorClass<Name, Parameters<Message>>

@@ -62,7 +62,10 @@ export function defineBrandedError<Name extends string>(
  *
  * It is a shorthand for {@link brandErrorClass} with the key `` `${packageName}.${name}` ``, whose other rules apply here too.
  */
-export function defineBrandedError<Name extends string, Message extends (data: never) => string>(
+export function defineBrandedError<
+  Name extends string,
+  Message extends (...args: never[]) => string,
+>(
   packageName: string,
   name: Name,
   message: Message & ValidMessageFunction<Message>,
