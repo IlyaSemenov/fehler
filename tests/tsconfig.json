@@ -6,5 +6,6 @@
     }
   },
   "include": ["**/*.ts"],
+  // The package test type-checks its consumer fixtures against the packed package.
   "exclude": ["package/fixtures"]
 }
