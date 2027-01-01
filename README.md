@@ -110,6 +110,29 @@ if (result instanceof PaymentDeclinedError && result.data.retryable) {
 }
 ```
 
+### Translate the message
+
+When the message depends on the current request, such as on the language of the user, pass `message` as a function in an object.
+It runs when you create an error without a message of its own:
+
+```ts
+export class UserBlockedError extends defineError("UserBlockedError", {
+  message: () => t("User is blocked."),
+}) {}
+
+new UserBlockedError()
+```
+
+If the error has [data](#include-data-about-the-failure), translate the message directly in the function that builds it from the data:
+
+```ts
+export class EmailTakenError extends defineError("EmailTakenError", (email: string) =>
+  t("Email {email} is taken.", { email }),
+) {}
+```
+
+Create the error while the language of the user is set: the message does not change after that.
+
 ### Add an HTTP status or other properties
 
 Declare the properties that all errors of a class share in the class body:
@@ -134,7 +157,7 @@ new UserBlockedError({ cause })
 
 Alternatively, pass the message in the options together with the cause, such as `new UserBlockedError({ message, cause })`.
 
-A class defined with a message function takes the data first, and the message in the options:
+A class whose errors have [data](#include-data-about-the-failure) takes the data first, and the message in the options:
 
 ```ts
 new EmailTakenError(email, { message: "Email is taken by a deleted account.", cause })

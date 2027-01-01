@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test"
+import { beforeEach, describe, expect, mock, test } from "bun:test"
 
 import { type DefinedErrorOptions, defineError } from "./define-error"
 
@@ -65,6 +65,64 @@ describe("an error with a static message", () => {
       expect("toJSON" in error).toBe(false)
       expect(JSON.stringify(error)).toBe('{"status":404}')
     })
+  })
+})
+
+describe("an error with a computed message", () => {
+  let locale: "en" | "de" = "en"
+  const getMessage = mock(() =>
+    locale === "en" ? "Registration is closed." : "Die Anmeldung ist geschlossen.",
+  )
+  class RegistrationClosedError extends defineError("RegistrationClosedError", {
+    message: getMessage,
+  }) {}
+
+  beforeEach(() => {
+    locale = "en"
+    getMessage.mockClear()
+  })
+
+  test("computes the message when each error is created and keeps it", () => {
+    const error1 = new RegistrationClosedError()
+    locale = "de"
+    const error2 = new RegistrationClosedError()
+    expect(error1.message).toBe("Registration is closed.")
+    expect(error2.message).toBe("Die Anmeldung ist geschlossen.")
+    expect(getMessage).toHaveBeenCalledTimes(2)
+  })
+
+  test("does not compute the message when the class is defined", () => {
+    const getUnusedMessage = mock(() => "Unused.")
+    class UnusedError extends defineError("UnusedError", { message: getUnusedMessage }) {}
+    void UnusedError
+    expect(getUnusedMessage).not.toHaveBeenCalled()
+  })
+
+  test("has the name and no data", () => {
+    const error = new RegistrationClosedError()
+    expect(error.name).toBe("RegistrationClosedError")
+    expect("data" in error).toBe(false)
+  })
+
+  test("takes a cause alone", () => {
+    const cause = new Error("Disk failure.")
+    const error = new RegistrationClosedError({ cause })
+    expect(error.message).toBe("Registration is closed.")
+    expect(error.cause).toBe(cause)
+    expect("data" in error).toBe(false)
+  })
+
+  test("takes a message that replaces the computed one without computing it", () => {
+    const cause = new Error("Disk failure.")
+    const error1 = new RegistrationClosedError("Closed until May.", { cause })
+    const error2 = new RegistrationClosedError({ message: "Closed until May.", cause })
+    for (const error of [error1, error2]) {
+      expect(error.message).toBe("Closed until May.")
+      expect(error.cause).toBe(cause)
+      expect("data" in error).toBe(false)
+    }
+    expect(new RegistrationClosedError("").message).toBe("")
+    expect(getMessage).not.toHaveBeenCalled()
   })
 })
 
@@ -164,5 +222,18 @@ describe("an error with a message function", () => {
     expect(error.message).toBe("Attempt 1 failed.")
     expect(error.data).toBeUndefined()
     expect(error.cause).toBe(cause)
+  })
+
+  test("keeps the data for a function whose length is 0", () => {
+    class RetryError extends defineError(
+      "RetryError",
+      (attempt: number = 1) => `Attempt ${attempt} failed.`,
+    ) {}
+    expect(new RetryError(2).message).toBe("Attempt 2 failed.")
+    expect(new RetryError(2).data).toBe(2)
+    const formatId = (...args: [id: string]) => `User ${args[0]} not found.`
+    class UserNotFoundError extends defineError("UserNotFoundError", formatId) {}
+    expect(new UserNotFoundError("42").message).toBe("User 42 not found.")
+    expect(new UserNotFoundError("42").data).toBe("42")
   })
 })

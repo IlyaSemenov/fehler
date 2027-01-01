@@ -1,5 +1,6 @@
 import { brandErrorClass } from "./brand-error-class"
 import {
+  type ComputedMessage,
   type DataErrorClass,
   defineError,
   type NamedErrorClass,
@@ -25,7 +26,7 @@ import {
 export function defineBrandedError<Name extends string>(
   packageName: string,
   name: Name,
-  message: string,
+  message: string | ComputedMessage,
 ): NamedErrorClass<Name>
 
 /**
@@ -74,9 +75,9 @@ export function defineBrandedError<
 export function defineBrandedError(
   packageName: string,
   name: string,
-  message?: string | ((data: unknown) => string),
+  message?: string | ComputedMessage | ((data: unknown) => string),
 ): NamedErrorClass<string> | RequiredMessageErrorClass<string> | DataErrorClass<string, [unknown]> {
-  // The overloads of `defineError` take a string or a function, but not a union of them.
+  // No overload of `defineError` takes the full union of message types.
   const base = defineError(name, message as string)
   // The package name comes first in the key, since unrelated libraries define errors of one name: contributing/decisions/errors/brands-of-library-errors.md
   return brandErrorClass(base, `${packageName}.${name}`)

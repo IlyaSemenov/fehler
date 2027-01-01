@@ -8,6 +8,9 @@ describe("defineBrandedError", () => {
     expectTypeOf(defineBrandedError("my-queue", "ClosedError", "Closed.")).toEqualTypeOf<
       NamedErrorClass<"ClosedError">
     >()
+    expectTypeOf(
+      defineBrandedError("my-queue", "ClosedError", { message: () => "Closed." }),
+    ).toEqualTypeOf<NamedErrorClass<"ClosedError">>()
     expectTypeOf(defineBrandedError("my-queue", "RejectedError")).toEqualTypeOf<
       RequiredMessageErrorClass<"RejectedError">
     >()

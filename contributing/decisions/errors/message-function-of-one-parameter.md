@@ -1,6 +1,6 @@
 # A message function of one parameter
 
-A message function takes exactly one parameter, possibly optional, of any type; several values go in one object.
+A message function that `defineError` takes directly has exactly one parameter, the data, possibly optional, of any type; several values go in one object.
 
 ```ts
 // Chosen
@@ -18,7 +18,7 @@ class OutOfRangeError extends defineError(
 new OutOfRangeError(1, 10, { cause })
 ```
 
-A function of no parameters, of an optional second parameter, or of a rest parameter is a type error.
+A function of no parameters, of an optional second parameter, or of a rest parameter of any number of arguments is a type error; a message computed without data [goes in an object](computed-message.md).
 So is an unannotated parameter of a function written in the call, whose type would be `never`; a default parameter there needs an annotation too, such as `(attempt: number = 1) => ...`.
 
 The alternatives:

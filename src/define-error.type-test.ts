@@ -1,6 +1,11 @@
 import { describe, expectTypeOf, test } from "bun:test"
 
-import { type DefinedErrorOptions, defineError, type NamedError } from "./define-error"
+import {
+  type DefinedErrorOptions,
+  defineError,
+  type NamedError,
+  type NamedErrorClass,
+} from "./define-error"
 
 describe("defineError", () => {
   test("gives the error a literal name", () => {
@@ -26,6 +31,16 @@ describe("defineError", () => {
     new NotFoundError(42)
     // @ts-expect-error An error with a static message has no data.
     void new NotFoundError().data
+  })
+
+  test("takes the same constructor arguments for computed and static messages", () => {
+    expectTypeOf(defineError("ClosedError", { message: () => "Closed." })).toEqualTypeOf<
+      NamedErrorClass<"ClosedError">
+    >()
+    // @ts-expect-error A function of the data is passed without the object.
+    defineError("ClosedError", { message: (id: string) => `Closed ${id}.` })
+    // @ts-expect-error A static message is passed without the object.
+    defineError("ClosedError", { message: "Closed." })
   })
 
   test("requires a message for an error without a default message", () => {
@@ -169,11 +184,14 @@ describe("defineError", () => {
 
   test("tells the reason for rejecting a message function in its type error", () => {
     // The type of the parameter that takes the message function, which the type error shows.
+    type Unwrapped = {
+      "A message function without parameters must be passed as { message: () => string }": never
+    }
     type Arity = { "The message function must take exactly one parameter": never }
     type NoParameters = () => string
     type TwoParameters = (min: number, max: number) => string
     expectTypeOf<Parameters<typeof defineError<"FailedError", NoParameters>>[1]>().toEqualTypeOf<
-      NoParameters & Arity
+      NoParameters & Unwrapped
     >()
     expectTypeOf<Parameters<typeof defineError<"RangeError", TwoParameters>>[1]>().toEqualTypeOf<
       TwoParameters & Arity

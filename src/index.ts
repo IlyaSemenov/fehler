@@ -2,6 +2,7 @@ export { brandErrorClass } from "./brand-error-class"
 export { defineBrandedError } from "./define-branded-error"
 export {
   defineError,
+  type ComputedMessage,
   type DataError,
   type DataErrorClass,
   type DefinedErrorOptions,

@@ -1,6 +1,6 @@
 # Data under `error.data`
 
-An error of a class with a message function keeps the argument of its constructor as `error.data`:
+An error of a class with a message function of the data keeps the argument of its constructor as `error.data`:
 
 ```ts
 const error = new PaymentDeclinedError({ orderId: "A-1", retryable: true })

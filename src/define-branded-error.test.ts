@@ -19,9 +19,15 @@ test("defines an error with a message function as defineError does", () => {
   expect(error.cause).toBe(cause)
 })
 
-test("defines an error with a static message or without a default one as defineError does", () => {
+test("defines an error without data as defineError does", () => {
   class QueueClosedError extends defineBrandedError("my-queue", "QueueClosedError", "Closed.") {}
   expect(new QueueClosedError().message).toBe("Closed.")
+  class QueuePausedError extends defineBrandedError("my-queue", "QueuePausedError", {
+    message: () => "Paused.",
+  }) {}
+  const cause = new Error("Maintenance.")
+  expect(new QueuePausedError({ cause }).message).toBe("Paused.")
+  expect(new QueuePausedError({ cause }).cause).toBe(cause)
   class JobRejectedError extends defineBrandedError("my-queue", "JobRejectedError") {}
   expect(new JobRejectedError("Too large.").message).toBe("Too large.")
 })

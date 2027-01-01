@@ -1,22 +1,22 @@
 # Constructor arguments chosen by the definition
 
-The definition decides the constructor arguments: a class with a message string or without a message takes a message and `ErrorOptions`, as `new Error(message, options)` does, or the options alone, and a class with a message function takes the data first, then the options.
+The definition decides the constructor arguments: a class without data, whose message is a string, [computed](computed-message.md), or left out, takes a message and `ErrorOptions`, as `new Error(message, options)` does, or the options alone, and a class with a message function of the data takes the data first, then the options.
 
 ```ts
-// A class with a message string or without a message
+// A class without data
 new UserBlockedError("User is blocked until tomorrow.", { cause })
 
-// A class with a message string
+// A class without data that has a default message
 new UserBlockedError({ cause })
 
-// A class with a message function
+// A class with data
 new EmailTakenError(email, { message: "Email is taken by a deleted account.", cause })
 ```
 
-A class defined without a message function takes a message first, just as a class defined with `(message: string) => message` does.
+A class without data takes a message first, just as a class defined with `(message: string) => message` does.
 Changing the definition from one to the other, such as to format all the messages of a class in one place, keeps the calls `new E(message)` and `new E(message, { cause })`.
 
-Whether the message is a function decides the positions of the data and the options, so data of any shape, such as a string or `{ message: string }`, is never taken for the message or the options.
+Whether `defineError` takes a function directly decides the positions of the data and the options, so data of any shape, such as a string or `{ message: string }`, is never taken for the message or the options.
 Only a class without data tells a message from the options: a string or `undefined` as its first argument is the message.
 
 The alternatives:
