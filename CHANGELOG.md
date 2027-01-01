@@ -1,5 +1,11 @@
 # fehler
 
+## 2.5.0
+
+### Minor Changes
+
+- 6ed95be: `defineError` and `defineBrandedError` take a default message that is computed for each error, such as a translation: `defineError("UserBlockedError", { message: () => t("User is blocked.") })`.
+
 ## 2.4.0
 
 ### Minor Changes
