@@ -112,26 +112,34 @@ if (result instanceof PaymentDeclinedError && result.data.retryable) {
 
 ### Translate the message
 
-When the message depends on the current request, such as on the language of the user, pass `message` as a function in an object.
-It runs when you create an error without a message of its own:
+To show the message in the language of the user, translate it when the error is created: pass `message` as a function in an object.
+For example, with [wortlaut](https://ilyasemenov.github.io/wortlaut/), where the English text in the code is the translation key:
 
 ```ts
+import { defineError } from "fehler"
+import { t } from "wortlaut"
+
 export class UserBlockedError extends defineError("UserBlockedError", {
   message: () => t("User is blocked."),
 }) {}
 
-new UserBlockedError()
+const error = new UserBlockedError()
+error.message // "Benutzer ist gesperrt." for a German user
 ```
+
+If you [pass a message to the constructor](#override-the-message-or-attach-a-cause), the function does not run.
 
 If the error has [data](#include-data-about-the-failure), translate the message directly in the function that builds it from the data:
 
 ```ts
-export class EmailTakenError extends defineError("EmailTakenError", (email: string) =>
-  t("Email {email} is taken.", { email }),
+export class EmailTakenError extends defineError(
+  "EmailTakenError",
+  (email: string) => t`Email ${email} is taken.`,
 ) {}
 ```
 
 Create the error while the language of the user is set: the message does not change after that.
+On a server, [run each request in its language](https://ilyasemenov.github.io/wortlaut/locale#use-a-different-language-for-each-request); the Nuxt module of wortlaut does it for you.
 
 ### Add an HTTP status or other properties
 
